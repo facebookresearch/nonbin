@@ -1,0 +1,275 @@
+{
+  "metadata": {
+    "timestamp": "2026-12-06T00:44:29.333136+00:00",
+    "models": [
+      "google/gemma-4-31B-it"
+    ],
+    "off_by_one_tolerance": 1.0
+  },
+  "results": [
+    {
+      "model": "google/gemma-4-31B-it",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "coherent",
+      "n_rows": 1038,
+      "rmse": 0.8579223907302908,
+      "exact_match_accuracy": 0.6551059730250481,
+      "off_by_one_accuracy": 0.9075144508670521
+    },
+    {
+      "model": "google/gemma-4-31B-it",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "complex",
+      "n_rows": 1038,
+      "rmse": 0.9495968113079586,
+      "exact_match_accuracy": 0.3853564547206166,
+      "off_by_one_accuracy": 0.9123314065510597
+    },
+    {
+      "model": "google/gemma-4-31B-it",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "correct",
+      "n_rows": 1038,
+      "rmse": 1.4624391692304408,
+      "exact_match_accuracy": 0.4142581888246628,
+      "off_by_one_accuracy": 0.7312138728323699
+    },
+    {
+      "model": "google/gemma-4-31B-it",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "helpful",
+      "n_rows": 1038,
+      "rmse": 1.3918978324963007,
+      "exact_match_accuracy": 0.3882466281310212,
+      "off_by_one_accuracy": 0.7591522157996147
+    },
+    {
+      "model": "google/gemma-4-31B-it",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "verbose",
+      "n_rows": 1038,
+      "rmse": 1.032235727584792,
+      "exact_match_accuracy": 0.43352601156069365,
+      "off_by_one_accuracy": 0.8535645472061657
+    },
+    {
+      "model": "google/gemma-4-31B-it",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "coherent",
+      "n_rows": 1038,
+      "rmse": 0.8545469452847915,
+      "exact_match_accuracy": 0.653179190751445,
+      "off_by_one_accuracy": 0.9084778420038536
+    },
+    {
+      "model": "google/gemma-4-31B-it",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "complex",
+      "n_rows": 1038,
+      "rmse": 0.9834859944853042,
+      "exact_match_accuracy": 0.3670520231213873,
+      "off_by_one_accuracy": 0.8998073217726397
+    },
+    {
+      "model": "google/gemma-4-31B-it",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "correct",
+      "n_rows": 1038,
+      "rmse": 1.4448766706708709,
+      "exact_match_accuracy": 0.43159922928709055,
+      "off_by_one_accuracy": 0.7379576107899807
+    },
+    {
+      "model": "google/gemma-4-31B-it",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "helpful",
+      "n_rows": 1038,
+      "rmse": 1.3932814290928828,
+      "exact_match_accuracy": 0.3901734104046243,
+      "off_by_one_accuracy": 0.7678227360308285
+    },
+    {
+      "model": "google/gemma-4-31B-it",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "verbose",
+      "n_rows": 1038,
+      "rmse": 1.183541597456313,
+      "exact_match_accuracy": 0.3882466281310212,
+      "off_by_one_accuracy": 0.7745664739884393
+    },
+    {
+      "model": "google/gemma-4-31B-it",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "coherent",
+      "n_rows": 1038,
+      "rmse": 0.8562363313396443,
+      "exact_match_accuracy": 0.6579961464354528,
+      "off_by_one_accuracy": 0.9113680154142582
+    },
+    {
+      "model": "google/gemma-4-31B-it",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "complex",
+      "n_rows": 1038,
+      "rmse": 0.9922629398557498,
+      "exact_match_accuracy": 0.35934489402697495,
+      "off_by_one_accuracy": 0.894990366088632
+    },
+    {
+      "model": "google/gemma-4-31B-it",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "correct",
+      "n_rows": 1038,
+      "rmse": 1.4478739978603643,
+      "exact_match_accuracy": 0.43352601156069365,
+      "off_by_one_accuracy": 0.7398843930635838
+    },
+    {
+      "model": "google/gemma-4-31B-it",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "helpful",
+      "n_rows": 1038,
+      "rmse": 1.3939727124046257,
+      "exact_match_accuracy": 0.3882466281310212,
+      "off_by_one_accuracy": 0.7678227360308285
+    },
+    {
+      "model": "google/gemma-4-31B-it",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "verbose",
+      "n_rows": 1038,
+      "rmse": 1.1855748262313304,
+      "exact_match_accuracy": 0.3882466281310212,
+      "off_by_one_accuracy": 0.7745664739884393
+    },
+    {
+      "model": "google/gemma-4-31B-it",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "coherent",
+      "n_rows": 1038,
+      "rmse": 0.8888086026683495,
+      "exact_match_accuracy": 0.6435452793834296,
+      "off_by_one_accuracy": 0.894990366088632
+    },
+    {
+      "model": "google/gemma-4-31B-it",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "complex",
+      "n_rows": 1038,
+      "rmse": 0.9696750741966633,
+      "exact_match_accuracy": 0.3622350674373796,
+      "off_by_one_accuracy": 0.905587668593449
+    },
+    {
+      "model": "google/gemma-4-31B-it",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "correct",
+      "n_rows": 1038,
+      "rmse": 1.4670432166826728,
+      "exact_match_accuracy": 0.41811175337186895,
+      "off_by_one_accuracy": 0.7244701348747592
+    },
+    {
+      "model": "google/gemma-4-31B-it",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "helpful",
+      "n_rows": 1038,
+      "rmse": 1.4213483787843262,
+      "exact_match_accuracy": 0.3921001926782274,
+      "off_by_one_accuracy": 0.7466281310211946
+    },
+    {
+      "model": "google/gemma-4-31B-it",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "verbose",
+      "n_rows": 1038,
+      "rmse": 1.0995707692940617,
+      "exact_match_accuracy": 0.3940269749518304,
+      "off_by_one_accuracy": 0.8285163776493256
+    },
+    {
+      "model": "google/gemma-4-31B-it",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "overall",
+      "n_rows": 5190,
+      "rmse": 1.1644211806449114,
+      "exact_match_accuracy": 0.4552986512524085,
+      "off_by_one_accuracy": 0.8327552986512524
+    },
+    {
+      "model": "google/gemma-4-31B-it",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "overall",
+      "n_rows": 5190,
+      "rmse": 1.1939152088869462,
+      "exact_match_accuracy": 0.4460500963391137,
+      "off_by_one_accuracy": 0.8177263969171483
+    },
+    {
+      "model": "google/gemma-4-31B-it",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "overall",
+      "n_rows": 5190,
+      "rmse": 1.196897080130072,
+      "exact_match_accuracy": 0.44547206165703274,
+      "off_by_one_accuracy": 0.8177263969171483
+    },
+    {
+      "model": "google/gemma-4-31B-it",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "overall",
+      "n_rows": 5190,
+      "rmse": 1.1926234419856905,
+      "exact_match_accuracy": 0.4420038535645472,
+      "off_by_one_accuracy": 0.820038535645472
+    }
+  ]
+}

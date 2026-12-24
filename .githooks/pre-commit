@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+
+#
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the MIT license found in the LICENSE file
+# in the root directory of this source tree.
+#
+
+LINELEN=79
+black --line-length=$LINELEN nonbin/common
+black --line-length=$LINELEN nonbin/helpsteer2
+isort nonbin/common
+isort nonbin/helpsteer2
+flake8 tex
+flake8 tex/flattened
+flake8 nonbin/common
+flake8 nonbin/helpsteer2
+flake8 nonbin/uci_ml_repo
+pycodestyle tex
+pycodestyle tex/flattened
+pycodestyle nonbin/common
+pycodestyle nonbin/helpsteer2
+pycodestyle nonbin/uci_ml_repo

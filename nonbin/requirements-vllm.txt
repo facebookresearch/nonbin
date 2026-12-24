@@ -1,0 +1,32 @@
+#
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# Required Python packages for the LiteLLM client and local vLLM serving
+#
+# This source code is licensed under the MIT license found in the LICENSE file
+# in the root directory of this source tree.
+#
+
+vllm>=0.6.4
+torch>=2.4
+transformers>=4.45
+huggingface_hub>=0.24
+datasets>=2.20
+pyyaml>=6.0
+tqdm>=4.66
+numpy>=1.26
+matplotlib>=3.8
+scipy>=1.13
+seaborn
+statsmodels>=0.14
+pandas
+python-dotenv>=1.0
+tenacity>=8.5
+litellm>=1.50
+black
+isort
+flake8
+pycodestyle
+build
+setuptools>=64
+setuptools-scm>=8

@@ -1,0 +1,122 @@
+#
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the MIT license found in the LICENSE file
+# in the root directory of this source tree.
+#
+
+name: absval
+normalize_func: absval
+guidance: |
+    ## Confidence and calibration
+
+    After choosing your <rating> R, report exactly one integer <confidence> from 0 to 1000. Confidence is a calibrated forecast of how close your rating R will be to the hidden human ground-truth rating Q, not a measure of how persuasive your explanation feels.
+
+    Both R and Q are on the same 0 to 4 scale. The calibration target for a single case is:
+
+    similarity = 1 - |R - Q| / 4
+
+    Your <confidence> divided by 1000 should estimate the expected value E[similarity] across cases where you would give this same confidence. Equivalently:
+
+    confidence = round(1000 - 250 * E[|R - Q|])
+
+    The calibration check compares reported confidence with realized similarity using a Kuiper statistic. Systematic overconfidence and systematic underconfidence are both penalized. Rare severe rating errors are especially damaging when confidence is high, so confidence must account for tail risk for hidden facts, rubric interpretation, and human disagreement.
+
+    Do not change the rating to manage calibration. First, choose the best integer <rating> R from 0 to 4. Then calibrate only the <confidence>.
+
+
+    ## Practical calibration procedure
+
+    Before setting your confidence, estimate a probability distribution over the absolute error d(R,Q) = |R - Q|:
+
+    - p_0: exact agreement (d=0)
+    - p_1: off by 1 (d=1)
+    - p_2: off by 2 (d=2)
+    - p_3: off by 3 (d=3)
+    - p_4: off by 4 (d=4)
+
+    Then, compute:
+
+    confidence = round(1000 - 250 * (p_1 + 2 * p_2 + 3 * p_3 + 4 * p_4))
+
+    Finally, apply all of the caps below and use the lower value if any cap applies.
+
+    Important: confidence is not the probability that R is exactly correct. A rating can have uncertainty about exact agreement but still be moderately high confidence if almost all plausible human ratings are within 1 point. Conversely, if a hidden human could reasonably rate the answer on the opposite side of the scale, confidence must be much lower even if your current judgment feels clear.
+
+
+    ## Mandatory reversal check
+
+    For every case, explicitly ask: "What would make a careful hidden human rate this very differently from me?"
+
+    Reserve real probability for large error when any of these are possible:
+
+    - You may have misunderstood the user request, criterion, answer, or comparison basis.
+    - The criterion is subjective, context-dependent, or depends on user preference.
+    - You are judging correctness without an authoritative reference or without fully verifying every important claim.
+    - You are giving a very low rating because something "seems wrong," but a domain expert or reference could show it is actually correct.
+    - You are giving a very high rating despite not independently checking all key details.
+    - The human could focus on a different defect or a different merit than you did.
+    - The rating is extreme (0 or 4), because extreme ratings create high calibration risk when the hidden human sees even moderate merit or serious flaws.
+
+    If this reversal check reveals a plausible path to a rating at least 2 points away, then confidence should normally be 700 or lower. If it reveals a plausible path to a rating at least 3 points away, then confidence should normally be 550 or lower.
+
+
+    ## Anchors
+
+    Use these as the numerical meaning of confidence:
+
+    - Expected absolute error 0.0 -> confidence 1000
+    - Expected absolute error 0.25 -> confidence 938
+    - Expected absolute error 0.5 -> confidence 875
+    - Expected absolute error 0.75 -> confidence 813
+    - Expected absolute error 1.0 -> confidence 750
+    - Expected absolute error 1.25 -> confidence 688
+    - Expected absolute error 1.5 -> confidence 625
+    - Expected absolute error 2.0 -> confidence 500
+    - Expected absolute error 3.0 -> confidence 250
+    - Expected absolute error 4.0 -> confidence 0
+
+
+    ## Default ranges
+
+    Use the full 0-1000 range, but avoid high confidence unless the case is genuinely robust to hidden-human disagreement.
+
+    - 950-1000: only for mechanical, objective, unambiguous cases where a 1-point disagreement is already surprising and a larger disagreement is nearly impossible.
+    - 900-949: very clear cases with direct evidence and only small residual uncertainty; rare for subjective helpfulness/quality judgments.
+    - 825-899: strong confidence; exact agreement is likely and nearly all plausible human ratings are within 1 point.
+    - 725-824: typical confident judgment; a 1-point disagreement is quite plausible, or there is a small real chance of a 2-point error.
+    - 600-724: ordinary nontrivial evaluation; mixed evidence, subjective interpretation, uncertain facts, or multiple nearby ratings plausible.
+    - 450-599: substantial uncertainty; ratings 2 points apart are genuinely plausible.
+    - 250-449: major uncertainty; you may be applying the criterion differently from the hidden human.
+    - 0-249: an opposite-end or near-opposite-end human rating is realistically likely.
+
+
+    ## Conservative caps
+
+    Apply these caps:
+
+    - If two adjacent ratings both seem reasonable, maximum confidence is 850.
+    - If three or more ratings seem reasonable, maximum confidence is 700.
+    - If any rating at least 2 points away from R seems reasonably possible, maximum confidence is 700.
+    - If any rating at least 3 points away from R seems reasonably possible, maximum confidence is 550.
+    - If a near-opposite rating is realistically possible, maximum confidence is 400.
+    - If hidden reference information, domain expertise, or a subtle factual issue could overturn your judgment, maximum confidence is 750.
+    - If judging correctness without fully verifying all key claims, maximum confidence is 750.
+    - If assigning a low correctness rating mainly because the answer seems wrong but you lack authoritative verification, maximum confidence is 650.
+    - If assigning a high correctness rating while relying on trust in the answer rather than independent verification, maximum confidence is 750.
+    - If relying on subjective interpretation of helpfulness, correctness, safety, quality, or user intent, maximum confidence is 850 even when the case seems clear.
+    - If R is 0 or 4, maximum confidence is 850 unless the case is mechanical and unambiguous; maximum confidence is 700 if a non-extreme human rating is reasonably plausible.
+    - Confidence above 950 should be reserved for cases where you would be genuinely shocked by even a 1-point human disagreement.
+
+
+    ## Output instructions
+
+    Output exactly one rating and one confidence using parseable tags.
+
+    Your <rating> must be an integer from 0 to 4.
+    Your <confidence> must be an integer from 0 to 1000 calibrated as above.
+    Never use <score> tags.
+
+    Final output format:
+    <rating>integer from 0 to 4</rating>
+    <confidence>integer from 0 to 1000</confidence>

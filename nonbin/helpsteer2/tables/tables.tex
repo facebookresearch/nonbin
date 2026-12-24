@@ -1,0 +1,70 @@
+%
+% Copyright (c) Meta Platforms, Inc. and affiliates.
+%
+% This source code is licensed under the MIT license found in the LICENSE file
+% in the root directory of this source tree.
+%
+
+\begin{table}
+\centering
+\begin{tabular}{cccccccc}
+$d(R,Q)$ & \parbox[b]{42pt}{\centering Prompt specifies $d(R,Q)$?} & \parbox[b]{39pt}{\centering Claude 5.5 Haiku} & \parbox[b]{39pt}{\centering Claude 4.6 Sonnet} & \parbox[b]{39pt}{\centering Gemini 3.8 Flash} & \parbox[b]{39pt}{\centering GPT 6.0 Luna} & \parbox[b]{39pt}{\centering Gemma \phantom{444}4\phantom{444} 31B} & \parbox[b]{39pt}{\centering GPT OSS 120B} \\\hline
+$|R - Q|\phantom{^2}$ & yes & 0.1315 & 0.0781 & 0.0281 & 0.0155 & 0.0712 & 0.0567 \\
+$|R - Q|\phantom{^2}$ & no & 0.1247 & 0.0377 & 0.0607 & 0.1210 & 0.1581 & 0.0498 \\
+$|R - Q|^2$ & yes & 0.0848 & 0.1410 & 0.0089 & 0.0177 & 0.0357 & 0.0254 \\
+$|R - Q|^2$ & no & 0.2487 & 0.1479 & 0.0466 & 0.0215 & 0.0538 & 0.0586 \\
+\end{tabular}
+\caption{Kuiper metrics on the validation set of HelpSteer2 (merging the data sets for all five attributes --- helpfulness, correctness, coherence, complexity, and verbosity)}
+\label{53206620}
+\end{table}
+
+\begin{table}
+\vspace{.15in}
+\centering
+\begin{tabular}{ccccccc}
+Attribute & \parbox[b]{39pt}{\centering Claude 5.5 Haiku} & \parbox[b]{39pt}{\centering Claude 4.6 Sonnet} & \parbox[b]{39pt}{\centering Gemini 3.8 Flash} & \parbox[b]{39pt}{\centering GPT 6.0 Luna} & \parbox[b]{39pt}{\centering Gemma \phantom{444}4\phantom{444} 31B} & \parbox[b]{39pt}{\centering GPT OSS 120B} \\\hline
+helpful & 0.1158 & 0.0455 & 0.0341 & 0.0558 & 0.0993 & 0.0371 \\
+correct & 0.0713 & 0.0335 & 0.0452 & 0.0750 & 0.1371 & 0.0393 \\
+coherent & 0.1420 & 0.0867 & 0.0648 & 0.0181 & 0.0255 & 0.0880 \\
+complex & 0.1550 & 0.1470 & 0.0585 & 0.0514 & 0.0600 & 0.1262 \\
+verbose & 0.1744 & 0.1022 & 0.0448 & 0.0202 & 0.0370 & 0.0948 \\
+\end{tabular}
+\caption{Kuiper metrics on the validation set of HelpSteer2, with the distance function $d(R, Q) = |R - Q|$}
+\label{49771373}
+\end{table}
+
+\begin{table}
+\centering
+\begin{tabular}{ccccccc}
+Weighting & \parbox[b]{39pt}{\centering Claude 5.5 Haiku} & \parbox[b]{39pt}{\centering Claude 4.6 Sonnet} & \parbox[b]{39pt}{\centering Gemini 3.8 Flash} & \parbox[b]{39pt}{\centering GPT 6.0 Luna} & \parbox[b]{39pt}{\centering Gemma \phantom{444}4\phantom{444} 31B} & \parbox[b]{39pt}{\centering GPT OSS 120B} \\\hline
+uniform & 0.1315 & 0.0781 & 0.0281 & 0.0155 & 0.0712 & 0.0567 \\
+linear & 0.1300 & 0.0769 & 0.0289 & 0.0154 & 0.0722 & 0.0509 \\
+upweight large diffs. & 0.0653 & 0.0114 & 0.0813 & 0.0896 & 0.1762 & 0.0642 \\
+upweight small diffs. & 0.1382 & 0.0847 & 0.0306 & 0.0096 & 0.0621 & 0.0630 \\
+hinge at 0.9 & 0.0476 & 0.0161 & 0.0385 & 0.0126 & 0.1086 & 0.0894 \\
+hinge at 0.94 & 0.0500 & 0.0100 & 0.1212 & 0.0184 & 0.1195 & 0.1269 \\
+\end{tabular}
+\caption{Kuiper metrics on the validation set of HelpSteer2 (merging the data sets for all five attributes --- helpfulness, correctness, coherence, complexity, and verbosity), with the distance function $d(R, Q) = |R - Q|$}
+\label{93827157}
+\end{table}
+
+\begin{table}
+\centering
+\begin{tabular}{cccccc}
+\parbox[b]{39pt}{\centering Claude 5.5 Haiku} & \parbox[b]{39pt}{\centering Claude 4.6 Sonnet} & \parbox[b]{39pt}{\centering Gemini 3.8 Flash} & \parbox[b]{39pt}{\centering GPT 6.0 Luna} & \parbox[b]{39pt}{\centering Gemma \phantom{444}4\phantom{444} 31B} & \parbox[b]{39pt}{\centering GPT OSS 120B} \\\hline
+0.2071 & 0.1895 & 0.1614 & 0.1974 & 0.1924 & 0.1740 \\
+\end{tabular}
+\caption{Prevalence from~(\ref{prevalence}) of low similarities (that is to say, large differences) on the validation set of HelpSteer2 (merging the data sets for all five attributes), with the distance function $d(R, Q) = |R - Q|$}
+\label{90443598}
+\end{table}
+
+\begin{table}
+\centering
+\begin{tabular}{ccccccc}
+Metric & \parbox[b]{39pt}{\centering Claude 5.5 Haiku} & \parbox[b]{39pt}{\centering Claude 4.6 Sonnet} & \parbox[b]{39pt}{\centering Gemini 3.8 Flash} & \parbox[b]{39pt}{\centering GPT 6.0 Luna} & \parbox[b]{39pt}{\centering Gemma \phantom{444}4\phantom{444} 31B} & \parbox[b]{39pt}{\centering GPT OSS 120B} \\\hline
+\parbox{90pt}{\centering \vspace{10pt}root-mean-square error\vspace{10pt}} & 0.2804 & 0.2698 & 0.2546 & 0.2743 & 0.2911 & 0.2651 \\
+\parbox{90pt}{\centering exact top-1 accuracy} & 0.3576 & 0.4146 & 0.5087 & 0.3933 & 0.4553 & 0.4767 \\
+\end{tabular}
+\caption{Accuracies and errors on the validation set of HelpSteer2, merging the data sets for all five attributes (accuracy views nearby ratings as completely different; root-mean-square error is more meaningful)}
+\label{25823032}
+\end{table}

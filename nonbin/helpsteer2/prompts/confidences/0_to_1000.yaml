@@ -1,0 +1,23 @@
+#
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This YAML file specifies the range of confidence levels to be from 0 to 1000.
+#
+# The field `instruction` replaces {confidence_guidance} in the judge template.
+# parse_results.py uses `min` and `max` to normalize the confidence extracted
+# from between tags <confidence> and </confidence> to range on the interval
+# [0,1] via normalized value = (raw - min) / (max - min).
+#
+# This source code is licensed under the MIT license found in the LICENSE file
+# in the root directory of this source tree.
+#
+
+name: 0_to_1000
+min: 0.0
+max: 1000.0
+value_type: float
+tag_name: confidence
+instruction: |
+  ## Confidence
+
+  Assess your confidence in your rating as an integer between 0 and 1000 (inclusive). Confidence of 1000 means that you are very sure that you are right, that is, you have strong justification and minimal doubt. Confidence of 500 means that you are very unsure if you are right, that is, you are guessing at random or find the evaluation highly ambiguous. Confidence of 0 means that you are very sure that you are wrong.

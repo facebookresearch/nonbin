@@ -1,0 +1,45 @@
+#
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# HelpSteer2 dataset materialization config.
+#
+# Names the dataset + axes + max num. of examples for materializing a dataset.
+# `helpsteer2/pipeline/make_dataset.py --config helpsteer2/helpsteer2.yaml`
+# (the present file is this `helpsteer2.yaml`) renders the cross-product axes x
+# examples into `helpsteer2/materialized/inputs/<combo>.jsonl` (with one JSONL
+# file per combination of axes) and writes a sibling `manifest.json`.
+#
+# This source code is licensed under the MIT license found in the LICENSE file
+# in the root directory of this source tree.
+#
+
+name: helpsteer2
+dataset: helpsteer2
+split: validation  # split passed to data.py: "train" or "validation"
+max_examples: -1  # number of examples from the dataset to process (-1 for all)
+# output_dir defaults to helpsteer2/materialized/ — omit to use the default.
+
+axes:
+  # Paths under the nonbin subdirectory. The stem of the path is used inside
+  # filenames.
+  templates:
+    - helpsteer2/template.md
+
+  # Names matching helpsteer2/prompts/divergences/<name>.yaml
+  divergences:
+    - absval
+    - square
+    - no_guidance_absval
+    - no_guidance_square
+
+  # Names matching helpsteer2/prompts/confidences/<name>.yaml
+  confidences:
+    - 0_to_1000
+
+  # Names matching the map from criterion to rubric_file in make_dataset.py
+  criteria:
+    - helpful
+    - correct
+    - coherent
+    - complex
+    - verbose

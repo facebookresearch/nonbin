@@ -1,0 +1,275 @@
+{
+  "metadata": {
+    "timestamp": "2026-12-06T00:18:39.870415+00:00",
+    "models": [
+      "openai/gpt-oss-120b"
+    ],
+    "off_by_one_tolerance": 1.0
+  },
+  "results": [
+    {
+      "model": "openai/gpt-oss-120b",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "coherent",
+      "n_rows": 1038,
+      "rmse": 0.8229604906503614,
+      "exact_match_accuracy": 0.6377649325626205,
+      "off_by_one_accuracy": 0.9248554913294798
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "complex",
+      "n_rows": 1038,
+      "rmse": 0.7172523036226675,
+      "exact_match_accuracy": 0.5761078998073218,
+      "off_by_one_accuracy": 0.9730250481695568
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "correct",
+      "n_rows": 1038,
+      "rmse": 1.4046441001796708,
+      "exact_match_accuracy": 0.3940269749518304,
+      "off_by_one_accuracy": 0.7283236994219653
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "helpful",
+      "n_rows": 1038,
+      "rmse": 1.2192261989002608,
+      "exact_match_accuracy": 0.35645472061657035,
+      "off_by_one_accuracy": 0.8121387283236994
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "verbose",
+      "n_rows": 1038,
+      "rmse": 0.986420320233498,
+      "exact_match_accuracy": 0.4190751445086705,
+      "off_by_one_accuracy": 0.8853564547206165
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "coherent",
+      "n_rows": 1038,
+      "rmse": 0.8420545568346118,
+      "exact_match_accuracy": 0.638728323699422,
+      "off_by_one_accuracy": 0.918111753371869
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "complex",
+      "n_rows": 1038,
+      "rmse": 0.754562231926374,
+      "exact_match_accuracy": 0.5568400770712909,
+      "off_by_one_accuracy": 0.964354527938343
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "correct",
+      "n_rows": 1038,
+      "rmse": 1.3974239994707134,
+      "exact_match_accuracy": 0.37572254335260113,
+      "off_by_one_accuracy": 0.7350674373795761
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "helpful",
+      "n_rows": 1038,
+      "rmse": 1.2638443356746731,
+      "exact_match_accuracy": 0.37764932562620424,
+      "off_by_one_accuracy": 0.7870905587668593
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "verbose",
+      "n_rows": 1038,
+      "rmse": 1.0756545706213734,
+      "exact_match_accuracy": 0.36608863198458574,
+      "off_by_one_accuracy": 0.8400770712909441
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "coherent",
+      "n_rows": 1038,
+      "rmse": 0.8345848021067209,
+      "exact_match_accuracy": 0.6339113680154143,
+      "off_by_one_accuracy": 0.9190751445086706
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "complex",
+      "n_rows": 1038,
+      "rmse": 0.7571114359174065,
+      "exact_match_accuracy": 0.5510597302504817,
+      "off_by_one_accuracy": 0.9633911368015414
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "correct",
+      "n_rows": 1038,
+      "rmse": 1.4080692310882914,
+      "exact_match_accuracy": 0.38631984585741813,
+      "off_by_one_accuracy": 0.7302504816955684
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "helpful",
+      "n_rows": 1038,
+      "rmse": 1.2581143182417616,
+      "exact_match_accuracy": 0.37764932562620424,
+      "off_by_one_accuracy": 0.7842003853564548
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "verbose",
+      "n_rows": 1038,
+      "rmse": 1.0876784065119123,
+      "exact_match_accuracy": 0.35741811175337185,
+      "off_by_one_accuracy": 0.8342967244701349
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "coherent",
+      "n_rows": 1038,
+      "rmse": 0.8129491496064545,
+      "exact_match_accuracy": 0.6560693641618497,
+      "off_by_one_accuracy": 0.9229287090558767
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "complex",
+      "n_rows": 1038,
+      "rmse": 0.7571114359174065,
+      "exact_match_accuracy": 0.5385356454720617,
+      "off_by_one_accuracy": 0.964354527938343
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "correct",
+      "n_rows": 1038,
+      "rmse": 1.3783349816980774,
+      "exact_match_accuracy": 0.3911368015414258,
+      "off_by_one_accuracy": 0.7254335260115607
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "helpful",
+      "n_rows": 1038,
+      "rmse": 1.239988812181489,
+      "exact_match_accuracy": 0.37957610789980734,
+      "off_by_one_accuracy": 0.8005780346820809
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "verbose",
+      "n_rows": 1038,
+      "rmse": 1.0110182966427639,
+      "exact_match_accuracy": 0.40847784200385356,
+      "off_by_one_accuracy": 0.8709055876685935
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "overall",
+      "n_rows": 5190,
+      "rmse": 1.0605920475514983,
+      "exact_match_accuracy": 0.4766859344894027,
+      "off_by_one_accuracy": 0.8647398843930636
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "overall",
+      "n_rows": 5190,
+      "rmse": 1.0941251421065121,
+      "exact_match_accuracy": 0.4630057803468208,
+      "off_by_one_accuracy": 0.8489402697495183
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "overall",
+      "n_rows": 5190,
+      "rmse": 1.0971148008845044,
+      "exact_match_accuracy": 0.461271676300578,
+      "off_by_one_accuracy": 0.846242774566474
+    },
+    {
+      "model": "openai/gpt-oss-120b",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "overall",
+      "n_rows": 5190,
+      "rmse": 1.0671121420447909,
+      "exact_match_accuracy": 0.4747591522157996,
+      "off_by_one_accuracy": 0.856840077071291
+    }
+  ]
+}

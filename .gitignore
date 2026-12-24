@@ -1,0 +1,47 @@
+#
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the MIT license found in the LICENSE file
+# in the root directory of this source tree.
+#
+
+# Ignore vim backup files.
+*~
+
+# Ignore build directories.
+build/
+dist/
+nonbin.egg-info
+__pycache__/
+.pytest_cache/
+
+# Ignore output and pickle files in uci_ml_repo.
+nonbin/uci_ml_repo/*.out
+nonbin/uci_ml_repo/*.pkl
+
+# Ignore auxiliary files from LaTeX in tex.
+tex/*.aux
+tex/*.bbl
+tex/*.blg
+tex/*.log
+tex/*.out
+tex/flattened/*.aux
+tex/flattened/*.bbl
+tex/flattened/*.blg
+tex/flattened/*.log
+tex/flattened/*.out
+
+# Ignore Python compilations.
+*.py[cod]
+*$py.class
+
+# Ignore environments.
+.env
+**/.env
+
+# Ignore run logs and scratch launch files (raw inference results under
+# helpsteer2/runs/*/raw ARE tracked).
+*.log
+nonbin/helpsteer2/runs/*/logs/
+nonbin/helpsteer2/runs/*/*.sh
+nonbin/helpsteer2/runs/.local-vllm.lock

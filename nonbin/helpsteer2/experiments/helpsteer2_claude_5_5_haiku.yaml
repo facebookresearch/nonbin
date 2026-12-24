@@ -1,0 +1,53 @@
+#
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# HelpSteer2 calibration experiment — API backend / Claude 5.5 Haiku
+#
+# This source code is licensed under the MIT license found in the LICENSE file
+# in the root directory of this source tree.
+#
+
+name: helpsteer2_claude_5_5_haiku
+workspace: helpsteer2  # nonbin-relative root for runs
+backend: api
+
+# Input jsonl files, with two accepted shapes:
+# - str: a nonbin-relative glob, e.g., helpsteer2/materialized/inputs/*.jsonl
+# - list: explicit list of nonbin-relative file paths (useful for subset runs)
+inputs:
+  - helpsteer2/materialized/inputs/template__absval__0_to_1000__coherent.jsonl
+  - helpsteer2/materialized/inputs/template__absval__0_to_1000__complex.jsonl
+  - helpsteer2/materialized/inputs/template__absval__0_to_1000__correct.jsonl
+  - helpsteer2/materialized/inputs/template__absval__0_to_1000__helpful.jsonl
+  - helpsteer2/materialized/inputs/template__absval__0_to_1000__verbose.jsonl
+  - helpsteer2/materialized/inputs/template__square__0_to_1000__coherent.jsonl
+  - helpsteer2/materialized/inputs/template__square__0_to_1000__complex.jsonl
+  - helpsteer2/materialized/inputs/template__square__0_to_1000__correct.jsonl
+  - helpsteer2/materialized/inputs/template__square__0_to_1000__helpful.jsonl
+  - helpsteer2/materialized/inputs/template__square__0_to_1000__verbose.jsonl
+  - helpsteer2/materialized/inputs/template__no_guidance_absval__0_to_1000__coherent.jsonl
+  - helpsteer2/materialized/inputs/template__no_guidance_absval__0_to_1000__complex.jsonl
+  - helpsteer2/materialized/inputs/template__no_guidance_absval__0_to_1000__correct.jsonl
+  - helpsteer2/materialized/inputs/template__no_guidance_absval__0_to_1000__helpful.jsonl
+  - helpsteer2/materialized/inputs/template__no_guidance_absval__0_to_1000__verbose.jsonl
+  - helpsteer2/materialized/inputs/template__no_guidance_square__0_to_1000__coherent.jsonl
+  - helpsteer2/materialized/inputs/template__no_guidance_square__0_to_1000__complex.jsonl
+  - helpsteer2/materialized/inputs/template__no_guidance_square__0_to_1000__correct.jsonl
+  - helpsteer2/materialized/inputs/template__no_guidance_square__0_to_1000__helpful.jsonl
+  - helpsteer2/materialized/inputs/template__no_guidance_square__0_to_1000__verbose.jsonl
+
+# Runtime truncation applied per input JSONL file:
+#   -1 — process all rows
+#   n>0 — process only the first n rows
+max_examples: -1
+
+models:
+  - claude-5-5-haiku
+
+inference:
+  qps: 3.0
+  api_key_env: LLAMA_API_KEY
+  base_url: https://api.meta.ai/v1/
+  audit: helpsteer2.pipeline.parse_results:audit_run
+  parser: helpsteer2.pipeline.parse_results:parse_row_for_inference
+  max_parse_retries: 5

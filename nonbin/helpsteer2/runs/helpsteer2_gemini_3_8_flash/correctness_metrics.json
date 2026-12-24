@@ -1,0 +1,275 @@
+{
+  "metadata": {
+    "timestamp": "2026-12-06T04:02:06.045243+00:00",
+    "models": [
+      "gemini-3-8-flash"
+    ],
+    "off_by_one_tolerance": 1.0
+  },
+  "results": [
+    {
+      "model": "gemini-3-8-flash",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "coherent",
+      "n_rows": 1038,
+      "rmse": 0.754562231926374,
+      "exact_match_accuracy": 0.6608863198458574,
+      "off_by_one_accuracy": 0.9421965317919075
+    },
+    {
+      "model": "gemini-3-8-flash",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "complex",
+      "n_rows": 1038,
+      "rmse": 0.7118593526516391,
+      "exact_match_accuracy": 0.5770712909441233,
+      "off_by_one_accuracy": 0.976878612716763
+    },
+    {
+      "model": "gemini-3-8-flash",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "correct",
+      "n_rows": 1038,
+      "rmse": 1.3183162028853248,
+      "exact_match_accuracy": 0.41040462427745666,
+      "off_by_one_accuracy": 0.7707129094412332
+    },
+    {
+      "model": "gemini-3-8-flash",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "helpful",
+      "n_rows": 1038,
+      "rmse": 1.2868835860954362,
+      "exact_match_accuracy": 0.3699421965317919,
+      "off_by_one_accuracy": 0.7976878612716763
+    },
+    {
+      "model": "gemini-3-8-flash",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "verbose",
+      "n_rows": 1038,
+      "rmse": 0.8466185716013717,
+      "exact_match_accuracy": 0.5250481695568401,
+      "off_by_one_accuracy": 0.9258188824662813
+    },
+    {
+      "model": "gemini-3-8-flash",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "coherent",
+      "n_rows": 1038,
+      "rmse": 0.7481512216669137,
+      "exact_match_accuracy": 0.674373795761079,
+      "off_by_one_accuracy": 0.9431599229287091
+    },
+    {
+      "model": "gemini-3-8-flash",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "complex",
+      "n_rows": 1038,
+      "rmse": 0.7325359125656971,
+      "exact_match_accuracy": 0.5684007707129094,
+      "off_by_one_accuracy": 0.9682080924855492
+    },
+    {
+      "model": "gemini-3-8-flash",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "correct",
+      "n_rows": 1038,
+      "rmse": 1.3043575995836119,
+      "exact_match_accuracy": 0.4161849710982659,
+      "off_by_one_accuracy": 0.7774566473988439
+    },
+    {
+      "model": "gemini-3-8-flash",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "helpful",
+      "n_rows": 1038,
+      "rmse": 1.290621275018301,
+      "exact_match_accuracy": 0.3930635838150289,
+      "off_by_one_accuracy": 0.7947976878612717
+    },
+    {
+      "model": "gemini-3-8-flash",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "verbose",
+      "n_rows": 1038,
+      "rmse": 0.8345848021067209,
+      "exact_match_accuracy": 0.5211946050096339,
+      "off_by_one_accuracy": 0.930635838150289
+    },
+    {
+      "model": "gemini-3-8-flash",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "coherent",
+      "n_rows": 1038,
+      "rmse": 0.7462171782204501,
+      "exact_match_accuracy": 0.6705202312138728,
+      "off_by_one_accuracy": 0.9431599229287091
+    },
+    {
+      "model": "gemini-3-8-flash",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "complex",
+      "n_rows": 1038,
+      "rmse": 0.7462171782204501,
+      "exact_match_accuracy": 0.5539499036608864,
+      "off_by_one_accuracy": 0.9662813102119461
+    },
+    {
+      "model": "gemini-3-8-flash",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "correct",
+      "n_rows": 1038,
+      "rmse": 1.2965791660051806,
+      "exact_match_accuracy": 0.42196531791907516,
+      "off_by_one_accuracy": 0.7697495183044316
+    },
+    {
+      "model": "gemini-3-8-flash",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "helpful",
+      "n_rows": 1038,
+      "rmse": 1.2887537855796418,
+      "exact_match_accuracy": 0.3834296724470135,
+      "off_by_one_accuracy": 0.7938342967244701
+    },
+    {
+      "model": "gemini-3-8-flash",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "verbose",
+      "n_rows": 1038,
+      "rmse": 0.8409096826724802,
+      "exact_match_accuracy": 0.5327552986512524,
+      "off_by_one_accuracy": 0.9248554913294798
+    },
+    {
+      "model": "gemini-3-8-flash",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "coherent",
+      "n_rows": 1038,
+      "rmse": 0.7596520854602608,
+      "exact_match_accuracy": 0.6551059730250481,
+      "off_by_one_accuracy": 0.9421965317919075
+    },
+    {
+      "model": "gemini-3-8-flash",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "complex",
+      "n_rows": 1038,
+      "rmse": 0.7111823583447563,
+      "exact_match_accuracy": 0.5789980732177264,
+      "off_by_one_accuracy": 0.9749518304431599
+    },
+    {
+      "model": "gemini-3-8-flash",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "correct",
+      "n_rows": 1038,
+      "rmse": 1.3342963766754554,
+      "exact_match_accuracy": 0.41040462427745666,
+      "off_by_one_accuracy": 0.7620423892100193
+    },
+    {
+      "model": "gemini-3-8-flash",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "helpful",
+      "n_rows": 1038,
+      "rmse": 1.2924860661584994,
+      "exact_match_accuracy": 0.3882466281310212,
+      "off_by_one_accuracy": 0.7957610789980732
+    },
+    {
+      "model": "gemini-3-8-flash",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "verbose",
+      "n_rows": 1038,
+      "rmse": 0.8403366606756663,
+      "exact_match_accuracy": 0.5211946050096339,
+      "off_by_one_accuracy": 0.930635838150289
+    },
+    {
+      "model": "gemini-3-8-flash",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "overall",
+      "n_rows": 5190,
+      "rmse": 1.0185183238940279,
+      "exact_match_accuracy": 0.5086705202312138,
+      "off_by_one_accuracy": 0.8826589595375722
+    },
+    {
+      "model": "gemini-3-8-flash",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "overall",
+      "n_rows": 5190,
+      "rmse": 1.0158664212099004,
+      "exact_match_accuracy": 0.5146435452793834,
+      "off_by_one_accuracy": 0.8828516377649326
+    },
+    {
+      "model": "gemini-3-8-flash",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "overall",
+      "n_rows": 5190,
+      "rmse": 1.0161508846740686,
+      "exact_match_accuracy": 0.51252408477842,
+      "off_by_one_accuracy": 0.8795761078998073
+    },
+    {
+      "model": "gemini-3-8-flash",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "overall",
+      "n_rows": 5190,
+      "rmse": 1.0237074184613086,
+      "exact_match_accuracy": 0.5107899807321773,
+      "off_by_one_accuracy": 0.8811175337186898
+    }
+  ]
+}

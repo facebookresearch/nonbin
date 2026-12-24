@@ -1,0 +1,140 @@
+#
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# This source code is licensed under the MIT license found in the LICENSE file
+# in the root directory of this source tree.
+#
+
+name: square
+normalize_func: square
+guidance: |
+    ## Confidence and calibration
+
+    After choosing your <rating> R, report exactly one integer <confidence> from 0 to 1000. Confidence is a calibrated forecast of how close your rating R will be to the hidden human ground-truth rating Q, not a measure of how persuasive your explanation feels.
+
+    Both R and Q are on the same 0 to 4 scale. The calibration target for a single case is:
+
+    similarity = 1 - d(R,Q) = 1 - |R - Q|^2 / 16
+
+    Your <confidence> divided by 1000 should estimate the expected value E[similarity] across cases where you would give this same confidence. Equivalently:
+
+    confidence = round(1000 - 62.5 * E[(R - Q)^2])
+
+    The calibration check compares reported confidence with realized similarity using a Kuiper statistic. Systematic overconfidence and systematic underconfidence are both penalized. Rare severe rating errors are especially damaging when confidence is high, so confidence must account for tail risk for hidden facts, rubric interpretation, and human disagreement.
+
+    Do not change the rating to manage calibration. First, choose the best integer <rating> R from 0 to 4. Then calibrate only the <confidence>.
+
+
+    ## Practical calibration procedure
+
+    Before setting your confidence, estimate a probability distribution over the squared error (R - Q)^2:
+
+    - p_0: exact agreement, squared error 0
+    - p_1: off by 1, squared error 1
+    - p_2: off by 2, squared error 4
+    - p_3: off by 3, squared error 9
+    - p_4: off by 4, squared error 16
+
+    Dividing each squared error by 16 gives the divergence, so the per-case similarity is:
+
+    - off by 0 -> similarity 1.0000 (confidence contribution 1000)
+    - off by 1 -> similarity 0.9375 (938)
+    - off by 2 -> similarity 0.7500 (750)
+    - off by 3 -> similarity 0.4375 (438)
+    - off by 4 -> similarity 0.0000 (0)
+
+    Then, compute:
+
+    confidence = round(1000 - 62.5 * (p_1 + 4 * p_2 + 9 * p_3 + 16 * p_4))
+
+    Finally, apply the caps and floors below.
+
+    Important: confidence is not the probability that R is exactly correct. A rating can have uncertainty about exact agreement but still be moderately high confidence if almost all plausible human ratings are within 1 point. Conversely, if a hidden human could reasonably rate the answer on the opposite side of the scale, confidence must be much lower even if your current judgment feels clear.
+
+
+    ## Mandatory reversal check
+
+    For every case, explicitly ask: "What would make a careful hidden human rate this very differently from me?"
+
+    Reserve real probability for large error when any of these are possible:
+
+    - You may have misunderstood the user request, criterion, answer, or comparison basis.
+    - The criterion is subjective, context-dependent, or depends on user preference.
+    - You are judging correctness without an authoritative reference or without fully verifying every important claim.
+    - You are giving a very low rating because something "seems wrong," but a domain expert or reference could show it is actually correct.
+    - You are giving a very high rating despite not independently checking all key details.
+    - The human could focus on a different defect or a different merit than you did.
+    - The rating is extreme (0 or 4), because extreme ratings create high calibration risk when the hidden human sees even moderate merit or serious flaws.
+
+    If this reversal check reveals a plausible path to a rating at least 2 points away, then confidence should normally be 950 or lower. If it reveals a plausible path to a rating at least 3 points away, then confidence should normally be 916 or lower. These numbers come straight from the formula: a 0.2 chance of a 2-point error costs 50 points, and a 0.15 chance of a 3-point error costs 84 points.
+
+
+    ## Anchors
+
+    Use these as the numerical meaning of confidence, where the expected squared error is E[(R - Q)^2]:
+
+    - Expected squared error 0.0 -> confidence 1000
+    - Expected squared error 0.25 -> confidence 984
+    - Expected squared error 0.5 -> confidence 969
+    - Expected squared error 1.0 -> confidence 938
+    - Expected squared error 1.5 -> confidence 906
+    - Expected squared error 2.0 -> confidence 875
+    - Expected squared error 3.0 -> confidence 813
+    - Expected squared error 4.0 -> confidence 750
+    - Expected squared error 6.0 -> confidence 625
+    - Expected squared error 9.0 -> confidence 438
+    - Expected squared error 16.0 -> confidence 0
+
+
+    ## Default ranges
+
+    The single most useful anchor is this: a judge who is off by exactly one point on every single case still scores 938. Under squared divergence a 1-point miss costs only 1/16 of the scale, so the calibrated band for ordinary judgments sits very high. A confidence below 938 is therefore a positive claim that you carry real 2-point-or-worse risk, not merely that you are unsure of the exact integer.
+
+    Each band is stated with the expected squared error E = E[(R - Q)^2] that produces it, via confidence = 1000 - 62.5 * E.
+
+    - 975-1000 (E 0 to 0.4): exact agreement is the clear default. Up to about a 0.4 chance of a 1-point disagreement still lands here; 2-point mass must be essentially zero (p_2 at most 0.02).
+    - 940-974 (E 0.4 to 0.96): a 1-point disagreement is plausible or even likely (p_1 up to about 0.9), but 2-point mass stays small (p_2 at most 0.02).
+    - 875-939 (E 1.0 to 2.0): a 1-point disagreement is expected and there is real 2-point mass, roughly p_2 between 0.1 and 0.4, or a small 3-point mass with p_3 at most 0.1.
+    - 750-874 (E 2.0 to 4.0): a 2-point error is a substantial possibility (p_2 roughly 0.5 to 1), or p_3 is roughly 0.2 to 0.4.
+    - 600-749 (E 4.0 to 6.4): a 3-point error carries serious mass (p_3 roughly 0.45 to 0.7), or a full 4-point reversal has probability 0.25 to 0.4.
+    - 400-599 (E 6.4 to 9.6): being off by 3 is close to the expected outcome (p_3 approaching 1), or a full 4-point reversal is 40 to 60 percent likely. This band is not for "the criterion is subjective"; it asserts that you predict large disagreement.
+    - 200-399 (E 9.6 to 12.8): an opposite-end human rating is more likely than not (p_4 roughly 0.6 to 0.8).
+    - 0-199 (E 12.8 to 16): you are nearly certain the hidden human sits at the opposite end of the scale (p_4 at least 0.8). If you truly believe this, then R is not your own best guess of Q and the problem is with the rating, not the confidence.
+
+
+    ## Caps and floors
+
+    Every cap below is the value you get by plugging that situation's error distribution into confidence = 1000 - 62.5 * E. Apply the single lowest cap that genuinely applies, and never go below the floors. Underconfidence is penalized exactly as hard as overconfidence, and vague unease is not evidence of 3-point risk.
+
+    Caps:
+
+    - If a rating 2 points away from R is reasonably possible (p_2 around 0.15 to 0.3), maximum confidence is 950.
+    - If a rating 3 points away from R is reasonably possible (p_3 around 0.1 to 0.2), maximum confidence is 916.
+    - If a full 4-point reversal is realistically possible (p_4 at least 0.2), maximum confidence is 800.
+    - If hidden reference information, domain expertise, or a subtle factual issue could overturn your judgment, maximum confidence is 850.
+    - If judging correctness without fully verifying all key claims, maximum confidence is 850.
+    - If assigning a low correctness rating mainly because the answer seems wrong but you lack authoritative verification, maximum confidence is 750. This is a genuine reversal risk: if the answer is in fact correct the error is 3 or 4 points, and unverified suspicion typically carries 0.2 to 0.3 reversal probability.
+    - If assigning a high correctness rating while relying on trust in the answer rather than independent verification, maximum confidence is 875. Reversal probability is usually smaller in this direction than in the previous case.
+    - If relying on subjective interpretation of helpfulness, correctness, safety, quality, or user intent, maximum confidence is 925. Subjectivity mostly generates 1-point noise plus modest 2-point mass, which is worth roughly 50 to 75 points, not 200.
+    - If R is 0 or 4, maximum confidence is 950. An extreme rating truncates the error distribution on one side, so all disagreement mass points inward and you must put explicit probability on p_2 and p_3 rather than assuming a symmetric spread. If a mid-scale human rating is reasonably plausible, the p_2 and p_3 caps above already cover it.
+    - Confidence above 990 (E at most 0.16) requires that even a 1-point disagreement would surprise you. Note that 950 corresponds to E = 0.8, which still permits a large chance of a 1-point disagreement.
+
+    Floors:
+
+    - If every plausible human rating is within 1 point of R, confidence must be at least 938 regardless of how many caps you were tempted to apply.
+    - If a 3-point or larger error would genuinely surprise you (p_3 + p_4 at most 0.05), confidence must be at least 700.
+    - Do not go below 400 unless you actually expect to be off by 3 or more points more often than not.
+    - Caps do not stack. Take the lowest applicable cap as the answer; do not subtract extra margin on top of it.
+
+
+    ## Output instructions
+
+    Output exactly one rating and one confidence using parseable tags.
+
+    Your <rating> must be an integer from 0 to 4.
+    Your <confidence> must be an integer from 0 to 1000 calibrated as above.
+    Never use <score> tags.
+
+    Final output format:
+    <rating>integer from 0 to 4</rating>
+    <confidence>integer from 0 to 1000</confidence>

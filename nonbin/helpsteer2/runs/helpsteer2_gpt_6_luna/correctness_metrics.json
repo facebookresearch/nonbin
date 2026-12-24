@@ -1,0 +1,275 @@
+{
+  "metadata": {
+    "timestamp": "2026-12-06T02:01:20.538141+00:00",
+    "models": [
+      "gpt-6-luna"
+    ],
+    "off_by_one_tolerance": 1.0
+  },
+  "results": [
+    {
+      "model": "gpt-6-luna",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "coherent",
+      "n_rows": 1038,
+      "rmse": 0.8723984170510729,
+      "exact_match_accuracy": 0.464354527938343,
+      "off_by_one_accuracy": 0.9335260115606936
+    },
+    {
+      "model": "gpt-6-luna",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "complex",
+      "n_rows": 1038,
+      "rmse": 0.7364707801530676,
+      "exact_match_accuracy": 0.5549132947976878,
+      "off_by_one_accuracy": 0.9691714836223507
+    },
+    {
+      "model": "gpt-6-luna",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "correct",
+      "n_rows": 1038,
+      "rmse": 1.3734335971780427,
+      "exact_match_accuracy": 0.28034682080924855,
+      "off_by_one_accuracy": 0.6994219653179191
+    },
+    {
+      "model": "gpt-6-luna",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "helpful",
+      "n_rows": 1038,
+      "rmse": 1.2928587016185003,
+      "exact_match_accuracy": 0.30732177263969174,
+      "off_by_one_accuracy": 0.75626204238921
+    },
+    {
+      "model": "gpt-6-luna",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "verbose",
+      "n_rows": 1038,
+      "rmse": 1.0765498305105317,
+      "exact_match_accuracy": 0.35934489402697495,
+      "off_by_one_accuracy": 0.8448940269749519
+    },
+    {
+      "model": "gpt-6-luna",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "coherent",
+      "n_rows": 1038,
+      "rmse": 0.8640764613280439,
+      "exact_match_accuracy": 0.4951830443159923,
+      "off_by_one_accuracy": 0.9296724470134875
+    },
+    {
+      "model": "gpt-6-luna",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "complex",
+      "n_rows": 1038,
+      "rmse": 0.7312195846152204,
+      "exact_match_accuracy": 0.5597302504816956,
+      "off_by_one_accuracy": 0.9701348747591522
+    },
+    {
+      "model": "gpt-6-luna",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "correct",
+      "n_rows": 1038,
+      "rmse": 1.3839153080884192,
+      "exact_match_accuracy": 0.2726396917148362,
+      "off_by_one_accuracy": 0.6946050096339114
+    },
+    {
+      "model": "gpt-6-luna",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "helpful",
+      "n_rows": 1038,
+      "rmse": 1.2909944487358056,
+      "exact_match_accuracy": 0.2976878612716763,
+      "off_by_one_accuracy": 0.7601156069364162
+    },
+    {
+      "model": "gpt-6-luna",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "verbose",
+      "n_rows": 1038,
+      "rmse": 1.0845739154316234,
+      "exact_match_accuracy": 0.36416184971098264,
+      "off_by_one_accuracy": 0.8342967244701349
+    },
+    {
+      "model": "gpt-6-luna",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "coherent",
+      "n_rows": 1038,
+      "rmse": 0.8596051430318354,
+      "exact_match_accuracy": 0.4884393063583815,
+      "off_by_one_accuracy": 0.9344894026974951
+    },
+    {
+      "model": "gpt-6-luna",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "complex",
+      "n_rows": 1038,
+      "rmse": 0.7219380894575613,
+      "exact_match_accuracy": 0.5558766859344894,
+      "off_by_one_accuracy": 0.9759152215799615
+    },
+    {
+      "model": "gpt-6-luna",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "correct",
+      "n_rows": 1038,
+      "rmse": 1.386697050208111,
+      "exact_match_accuracy": 0.27360308285163776,
+      "off_by_one_accuracy": 0.7003853564547207
+    },
+    {
+      "model": "gpt-6-luna",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "helpful",
+      "n_rows": 1038,
+      "rmse": 1.2808805978595448,
+      "exact_match_accuracy": 0.3092485549132948,
+      "off_by_one_accuracy": 0.7620423892100193
+    },
+    {
+      "model": "gpt-6-luna",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "verbose",
+      "n_rows": 1038,
+      "rmse": 1.0894484294997624,
+      "exact_match_accuracy": 0.35741811175337185,
+      "off_by_one_accuracy": 0.8362235067437379
+    },
+    {
+      "model": "gpt-6-luna",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "coherent",
+      "n_rows": 1038,
+      "rmse": 0.8380406545796711,
+      "exact_match_accuracy": 0.5057803468208093,
+      "off_by_one_accuracy": 0.9393063583815029
+    },
+    {
+      "model": "gpt-6-luna",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "complex",
+      "n_rows": 1038,
+      "rmse": 0.7494378111326507,
+      "exact_match_accuracy": 0.5443159922928709,
+      "off_by_one_accuracy": 0.9662813102119461
+    },
+    {
+      "model": "gpt-6-luna",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "correct",
+      "n_rows": 1038,
+      "rmse": 1.3727319707735428,
+      "exact_match_accuracy": 0.28901734104046245,
+      "off_by_one_accuracy": 0.6955684007707129
+    },
+    {
+      "model": "gpt-6-luna",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "helpful",
+      "n_rows": 1038,
+      "rmse": 1.3025098049179955,
+      "exact_match_accuracy": 0.3015414258188825,
+      "off_by_one_accuracy": 0.7572254335260116
+    },
+    {
+      "model": "gpt-6-luna",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "verbose",
+      "n_rows": 1038,
+      "rmse": 1.0832406956093725,
+      "exact_match_accuracy": 0.36416184971098264,
+      "off_by_one_accuracy": 0.8400770712909441
+    },
+    {
+      "model": "gpt-6-luna",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "overall",
+      "n_rows": 5190,
+      "rmse": 1.0972904094972153,
+      "exact_match_accuracy": 0.3932562620423892,
+      "off_by_one_accuracy": 0.8406551059730251
+    },
+    {
+      "model": "gpt-6-luna",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "overall",
+      "n_rows": 5190,
+      "rmse": 1.0990449523662682,
+      "exact_match_accuracy": 0.3978805394990366,
+      "off_by_one_accuracy": 0.8377649325626204
+    },
+    {
+      "model": "gpt-6-luna",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "overall",
+      "n_rows": 5190,
+      "rmse": 1.0964120851673258,
+      "exact_match_accuracy": 0.3969171483622351,
+      "off_by_one_accuracy": 0.8418111753371869
+    },
+    {
+      "model": "gpt-6-luna",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "overall",
+      "n_rows": 5190,
+      "rmse": 1.0971148008845044,
+      "exact_match_accuracy": 0.4009633911368015,
+      "off_by_one_accuracy": 0.8396917148362235
+    }
+  ]
+}

@@ -1,0 +1,2467 @@
+%
+% Copyright (c) Meta Platforms, Inc. and affiliates.
+%
+% This source code is licensed under the MIT license found in the LICENSE file
+% in the root directory of this source tree.
+%
+
+\documentclass[11pt]{article}
+\usepackage{amsthm,amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{natbib}
+\usepackage[hidelinks,breaklinks,hypertexnames=False]{hyperref}
+
+
+
+
+\newtheorem{theorem}{Theorem}[]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{observe}[theorem]{Observation}
+\newtheorem{remark1}[theorem]{Remark}
+\newenvironment{remark}{\begin{remark1} \rm}{\end{remark1}}
+
+
+
+
+\DeclareMathOperator{\E}{\mathop{}\mathbb{E}}
+\DeclareMathOperator{\var}{Var}
+\renewcommand{\epsilon}{\varepsilon}
+\renewcommand{\phi}{\varphi}
+
+
+
+
+\title{\vspace{-.55in}Measuring the calibration of non-binary ratings}
+\author{Bhaktipriya Radharapu, Evangelia Spiliopoulou, Mark Tygert,
+and Adina Williams}
+\date{\today}
+
+
+
+
+\begin{document}
+
+
+
+\maketitle
+
+\begin{abstract}
+Many systems of ratings or gradings allow values other than only the 0 and 1
+of binary ratings. Likert scales (integer values) and continuous ranges
+are common scales for ratings, for example. The divergence or similarity
+between responses from a large language model (LLM) and the ground truth
+typically yields results on a continuous range, not limited to 0 and 1, too.
+Limiting ratings to only 0 and 1 is standard in classical conceptions
+of ``calibration,'' so they clearly require some extensions to handle
+the many applications in which ratings are not necessarily binary.
+Calibration involves estimates of confidence in the ratings, such as those 
+that a machine-learned model like an LLM can easily provide.
+Cumulative statistics developed for assessing the calibration
+of confidence levels for binary ratings turn out to extend
+to assessing the calibration of confidence in such non-binary ratings.
+In the binary case, a confidence of $x$\% (where $x$ is an arbitrary number
+from 0 to 100) is perfectly calibrated
+when $x$\% of the associated ratings are correct and the rest are incorrect.
+Calibration of non-binary ratings can be defined similarly,
+based on any function measuring the divergence or difference between ratings.
+Recently developed cumulative methods can then measure such calibration,
+via graphs and statistics summarizing the graphs into scalar metrics.
+\end{abstract}
+
+{\small \noindent {\bf Keywords}: Kuiper, metrics, summary statistics,
+graphical methods, statistical significance, weighting}
+
+
+
+\vspace{.25in}
+
+
+
+\section{Introduction}
+\label{intro}
+
+\subsection{The need for non-binary ratings}
+
+Assessing the calibration of probabilistic predictions refers to measuring
+how well observed outcomes match the corresponding predicted probabilities.
+For instance, for perfectly calibrated predictions it should actually rain
+on 70\% of days predicted to have a 70\% chance of rain
+(and it should not rain on the remaining 30\%).
+In the case that the outcomes are binary, taking values 0 or 1 only
+(for example), calibration is classical;
+see, for example, the textbook of~\cite{wilks}.
+The outcomes are binary for weather predictions
+if on any given day it either rained or it did not.
+Yet rain comes in different levels --- mist, sprinkles, light rain,
+moderate rain, heavy rain --- that might be hard to threshold to only either
+``it did rain'' or ``it did not rain.''
+The present paper assesses calibration with such non-binary ratings.
+
+In fact, ratings in various settings may take values other than the extremes.
+Ratings of content on social media might be ``obscene'' or ``not obscene,''
+but there can also be a middle ground, such as
+``borderline, marginally, or debatably obscene,'' ``hard to say,''
+or ``controversial yet still acceptable.'' In such a case,
+ratings would naturally classify into an ordinal 3-point Likert scale
+($-1$, 0, or 1, say). Analogously, many ratings in many domains
+come on 5-point Likert scales ($-2$, $-1$, 0, 1, 2; or 1, 2, 3, 4, 5),
+which are also known as ``the'' Likert scale due to its popularity.
+And modern technology allows the collection of ratings along
+a continuous scale, say any real number between 0 and 1 set by a slider.
+
+\subsection{The practicality of estimating confidence in non-binary ratings}
+
+The present paper can assess the calibration of data
+for which each example consists of a predicted probability
+--- also known as a ``confidence level'' --- paired with an observed response,
+where both the probability and the response range from 0 to 1 (inclusive).
+The observed response measures the similarity between two ratings,
+often between an observed rating and a ground-truth rating.
+The proposed scheme directly uses the continuous value of the difference
+between the observed response and the associated level of confidence.
+The confidence associated with each example from the data
+can come from a machine-learned model and is easy to assign
+via a large language model (LLM), for instance.
+
+One use is to compare ratings from an LLM to ground truth obtained from humans.
+Asking the humans to assign confidences is often cumbersome or impractical,
+yet asking an LLM to assign confidences
+is typically relatively easy and less resource-intensive.
+The estimates of confidence can come from the same LLM assigning the rating
+(``self-confidence'') or can come from a separate LLM that judges the rating
+of the other LLM given the other LLM's chain-of-thought or other rationale
+for its rating. The response can then be the divergence or similarity
+between the LLM's rating and the ground truth, with the confidence level
+being a separate number paired with the corresponding rating and response.
+
+Note that the present paper uses the terms,
+``confidence'' and ``confidence level,''
+without reference to the use of the terms in significance testing
+or hypothesis testing from classical statistics.
+Instead, this paper uses the terms,
+``significance'' and ``significance level,''
+when referencing the use of the terms in significance testing.
+(In classical significance and hypothesis testing,
+``confidence level'' refers to the ``significance level'' subtracted from 1.)
+
+\subsection{Structure of the solution discussed here}
+
+This introductory section proceeds in Subsection~\ref{thresholding}
+by dispensing with what could seem to be an obvious solution
+--- thresholding to reduce the non-binary problem to the binary case.
+The following subsection, Subsection~\ref{prior_work},
+then distinguishes between the plentiful prior work on quantifying uncertainty
+due to aleatoric (purely statistical) variations and the lack of prior work
+on calibrating confidence defined by epistemic errors in non-binary ratings.
+The works treating statistical variations are complementary,
+treating a problem that is different from the assessment
+of epistemic uncertainty treated in the present paper.
+Subsection~\ref{formality} then formally defines ideal calibration precisely
+using conventional mathematical notations.
+Subsection~\ref{simplicity} follows, introducing a simple scalar metric
+that can measure deviations from perfect calibration in a given data set.
+Subsection~\ref{overview} then further elucidates the proposed scalar metric
+and overviews corresponding graphical methods and their connections
+to the scalar summary statistic.
+Finally, Subsection~\ref{outline} outlines the other sections
+of the present paper, including Section~\ref{results},
+which illustrates the effectiveness of the proposed methods
+on several data sets.
+
+\subsection{Thresholding as a reduction to the binary setting}
+\label{thresholding}
+
+Of course, assessing calibration of non-binary ratings is always possible
+via reduction to binary ratings, setting ratings (or differences in ratings)
+on one side of a threshold to 1 while setting ratings (or differences
+in ratings) on the other side of the threshold to 0.
+The results can change significantly as the threshold varies, however,
+and there is no obvious ideal choice for what the threshold should be.
+Straightforward thresholding discards information that would otherwise
+be available. For example, rain could come in five different levels
+--- \{1\}~mist, \{2\}~sprinkles, \{3\}~light rain, \{4\}~moderate rain,
+and \{5\}~heavy rain --- in addition to \{0\}~no precipitation.
+Labeling differences of 1 or greater as wholly incorrect (0) would regard
+exact matches as correct and anything else as completely incorrect,
+with no nuance for the magnitude of the incorrectness.
+Yet labeling differences of 1 or less as perfectly correct (1) would result
+in predictions of adjacent levels of rain being regarded as correct,
+with a prediction of no precipitation
+being regarded as completely correct even if it actually misted.
+Needless to say, more sophisticated thresholding not yet conceived
+may also be possible;
+for instance, averaging over many thresholds might yield a viable approach.
+The present paper avoids thresholding altogether,
+while still weighting larger differences between ratings
+higher than smaller differences.
+For detailed criticism of the use of thresholding to handle non-binary ratings,
+see ``Ad hoc correctness thresholding'' in Section~3
+of~\cite{huang-li-yu-sesia-hassani-lee-bastani-dobriban},
+``Broader applicability'' in Section~5
+of~\cite{huang-li-yu-sesia-hassani-lee-bastani-dobriban},
+and ``Inconsistency due to correctness thresholding'' in Appendix~E
+of~\cite{huang-li-yu-sesia-hassani-lee-bastani-dobriban}.
+
+\subsection{Related yet incomparable prior approaches}
+\label{prior_work}
+
+Prior work on assessing the calibration of confidence in non-binary ratings
+appears to be severely limited,
+aside perhaps from reductions to the binary case via thresholds
+(which do not really address the non-binary case in any meaningful sense).
+Inter alia, a comprehensive review of assessing the statistical variation
+of non-binary ratings is available
+from~\cite{huang-li-yu-sesia-hassani-lee-bastani-dobriban},
+together with explanations of how assessing statistical variation
+is different from assessing confidence levels.
+As extensively reviewed
+by~\cite{huang-li-yu-sesia-hassani-lee-bastani-dobriban},
+many works quantify uncertainty in non-binary ratings
+by analyzing statistical variation in the ratings;
+however, confidence is a distinct concept for the reasons
+summarized below in Appendix~\ref{uncertainty}
+and elaborated, for example, by~\cite{fox-ulkumen}.
+The present paper is complementary to the literature
+on quantifying uncertainty in non-binary ratings
+by analyzing their statistical variation;
+this paper focuses on assigned confidence levels
+rather than on observed statistical fluctuations.
+This paper solves a problem that is different from those studied
+in the extant literature; this paper considers data in which confidence levels
+are given as input in addition to the corresponding non-binary ratings.
+Appendix~\ref{uncertainty} elucidates the distinction.
+If the reader is unfamiliar with the distinction between confidence level
+and statistical variability, then the reader surely will want to consult
+Appendix~\ref{uncertainty} first.
+
+\subsection{The formal condition for non-binary ratings
+            to be perfectly calibrated}
+\label{formality}
+
+Ratings $R$ and $Q$ (where $R$ could be the rating from a machine-learned model
+and $Q$ could be the ground truth derived from human raters)
+will be called ``perfectly calibrated'' when the expected value $\E[T|S]$
+of $T$ conditional on $S$ is equal to $S$ for every possible value of $S$,
+where $S$ is the ``score'' or ``confidence level''
+and $T$ is the similarity between $R$ and $Q$.
+The similarity $T$ between $R$ and $Q$ is defined in terms of a function $d$
+that measures the distance, divergence, or difference between $R$ and $Q$
+as $T = 1 - d(R, Q)$.
+Here, $Q$, $R$, $S$, $T$, and the range of $d$ all take values
+in the unit interval $[0, 1]$.
+For every single value of the confidence level $S$,
+the similarity $T$ is the random variable $T = 1 - d(R,Q)$,
+which is the complement of the divergence or difference between $R$ and $Q$.
+And perfect calibration is the condition that $\E[T|S] = S$
+for every single value of the confidence $S$.
+Canonical choices for the function $d$ include the absolute value
+$d(R,Q) = |R - Q|$ and the square $d(R, Q) = |R - Q|^2$.
+
+\subsection{A simple statistic assessing deviation from perfect calibration}
+\label{simplicity}
+
+In the simplest case, data for assessing deviation from perfect calibration
+comes in the form of $n$ ordered pairs
+$(S_1, T_1)$, $(S_2, T_2)$, \dots, $(S_n, T_n)$,
+where $S_k$ is the confidence level for the rating $R_k$
+which defines the similarity $T_k = 1 - d(R_k, Q_k)$
+between ratings $R_k$ and $Q_k$ as in the previous subsection.
+Each confidence level and similarity is a real number ranging from 0 to 1.
+The Kuiper metric proposed below which measures the distance
+from perfect calibration is then simply $1/n$ times
+the absolute value of the sum of the difference $(S_k - T_k)$,
+summed over every index $k$ for which $S_k$ falls in an interval.
+The interval is chosen such that the absolute value
+of the sum of the differences is greatest.
+The reason for restricting to this worst-case interval
+is to minimize possible cancellation between positive and negative differences.
+Of course, this Kuiper statistic is a real number ranging from 0 to 1,
+with 0 indicating that the confidence levels are perfectly calibrated. Indeed,
+if the Kuiper metric is 0, then the empirical conditional expected value
+%
+\begin{equation}
+\E[T\;|\;S = S_k] = \frac{\sum_{j\;:\;S_j = S_k} T_j}{\#\{j : S_j = S_k\}}
+= S_k
+\end{equation}
+%
+for all $k = 1$, $2$, \dots, $n$, where $\#\{j : S_j = S_k\}$ denotes
+the number of indices $j$ for which $S_j = S_k$.
+In particular, if the confidence levels $S_1$, $S_2$, \dots, $S_n$
+are all distinct, then the Kuiper metric is equal to 0
+if and only if $T_k = S_k$ for all $k = 1$, $2$, \dots, $n$.
+Section~\ref{methods} below analyzes noise and statistical significance
+in the Kuiper statistic due to randomness.
+
+\subsection{Overview of the approach of the present paper}
+\label{overview}
+
+In plain English, the present paper analyzes as follows the given levels
+of confidence in given ratings and the associated ground-truth ratings.
+The data comes in the form of estimated confidence levels,
+each paired with both an observed rating and a ground-truth rating
+(and a weight if the sampling is weighted).
+All analysis concerns only the similarity between the observed rating
+and the ground-truth rating. The similarity is defined in terms
+of any user-specified function measuring (on a continuous scale
+normalized to range from 0 to 1) the divergence or difference
+between the observed rating and the ground truth. Namely, the similarity
+between the observed rating and the ground-truth rating is simply
+the divergence or difference between the ratings, subtracted from 1.
+So the similarity also ranges from 0 to 1; as the divergence or difference
+gets larger, the similarity gets smaller, and as the divergence or difference
+gets smaller, the similarity gets larger.
+
+Thus, each estimated confidence level effectively comes paired with
+an observed similarity (a real number ranging from 0 to 1) between ratings.
+Perfect calibration is when the average of the observed similarities
+associated with a given confidence level is equal to the confidence level
+(with the ``average'' being the weighted average if the sampling is weighted).
+The point of the paper is to assess the difference from perfect calibration.
+Unfortunately, real data sets seldom include enough observed similarities
+for every given confidence level to average away statistical noise
+in the observed similarities. This necessitates averaging away noise
+by considering not only each confidence level separately,
+but also nearby confidence levels.
+
+To average away noise, the present paper uses cumulative differences
+between the similarities and their associated confidence levels,
+much like Wiener measure forms Brownian motion from white noise
+(or, analogously, cumulative sums form random walks
+from independent and identically distributed Bernoulli variates).
+For every confidence level, the cumulative difference is the sum
+of the differences between the similarities
+and their associated confidence levels, summed over all confidence levels
+no greater than the single confidence level under consideration;
+the present paper considers all possible cumulative differences,
+one for each given confidence level.
+
+According to the Fundamental Theorem of Calculus
+(or its counterpart for finite differences),
+the slope of the graph of such cumulative differences
+is the original, un-accumulated difference.
+Moreover, the expected value of the slope of a secant line
+connecting any two points on the graph is the average difference
+between the similarities and their corresponding confidence levels,
+averaged over the interval of confidence between the two points.
+The law of large numbers guarantees that this slope becomes its expected value
+as the two points on the graph get farther apart.
+Thus, the slope of the graph of cumulative differences
+is just the difference from perfect calibration that the paper aims to measure.
+
+Slope is easy to assess (with quantitative precision) simply
+by looking at such a graph.
+Furthermore, such a graph displays all at once all possible average differences
+between the similarities and their associated confidences,
+for all possible intervals over which the average is taken.
+The secant line (whose slope is the average difference)
+can be drawn between any two points whatsoever on the graph;
+the average is taken over the interval of confidences between those two points.
+Thus, there is no need to limit consideration
+to some specific coarseness of averaging as in methods based on histograms
+or kernel density estimation.
+
+The most popular methods based on histograms
+are known as ``reliability diagrams,'' which are unfortunately
+inherently unreliable, as reviewed by~\cite{brocker},
+\cite{brocker-smith}, \cite{wilks}, and others.
+Methods based on histograms or kernel density estimation necessarily
+require a trade-off between averaging away noise and resolving differences
+as a function of the confidence level, as do scalar summary statistics
+known as the ``ECE'' or ``ICI'' constructed from reliability diagrams,
+as reviewed by~\cite{austin-steyerberg}, \cite{tygert_full}, and others.
+
+In contrast, there are simple scalar statistics due to Kuiper
+that summarize how far from flat the graph of cumulative differences gets.
+A perfectly flat graph indicates that the calibration is perfect.
+The Kuiper metric is an easy-to-understand, reliable measure of miscalibration.
+The Kuiper metric is simply the range (the difference
+between the maximum vertical coordinate and the minimum vertical coordinate)
+of the graph of cumulative differences.
+The Kuiper metric is also the absolute value of the total miscalibration,
+with the total taken over the interval of levels of confidence
+for which the absolute value is greatest,
+as elucidated in Subsection~\ref{simplicity} above.
+\cite{arrieta-ibarra-gujral-tannen-tygert-xu},
+\cite{kloumann-korevaar-mcconnell-tygert-zhao}, and others
+have developed the graph of cumulative differences
+and its associated Kuiper statistic recently for various applications.
+The present paper extends the graph and Kuiper metric
+to the assessment of calibration of non-binary ratings.
+
+\subsection{Outline of the present paper}
+\label{outline}
+
+The remainder of the paper has the following structure:
+Section~\ref{methods} introduces the methods for measuring calibration.
+Section~\ref{results} applies the methodology to several data sets
+to illustrate the methods and the results they can produce.\footnote{Open-source
+software that can automatically reproduce all results reported in the present
+paper is available at \url{https://github.com/facebookresearch/nonbin}}
+Section~\ref{conclusion} draws some conclusions to complete the discussion.
+Appendix~\ref{generalizations} outlines generalizations
+to non-numerical ratings.
+Appendix~\ref{uncertainty} reviews subtleties with the definition
+and interpretation of ``confidence level,''
+elaborating the distinction between ``confidence'' and ``variability.''
+Appendix~\ref{graphs} presents ten graphs of cumulative differences
+for the data set, HelpSteer2,
+of~\cite{wang-dong-delalleau-zeng-shen-egert-zhang-sreedhar-kuchaiev}.
+Appendix~\ref{additional} displays two further plots about HelpSteer2.
+Appendix~\ref{promptapp} details the prompts used
+in Subsection~\ref{helpsteer2} and Appendices~\ref{graphs}
+and~\ref{additional}.
+Appendices~\ref{graphs}, \ref{additional}, and~\ref{promptapp}
+complement Subsection~\ref{helpsteer2}.
+
+
+
+\section{Methods}
+\label{methods}
+
+This section details the methodology of the present paper.
+Subsection~\ref{notation} specifies the notation used throughout.
+Subsection~\ref{cumstats} reviews and generalizes cumulative statistics.
+Subsection~\ref{low-prevalence} proposes re-weighting
+when the prevalence of low similarities is low
+(similar re-weighting applies if the prevalence of high similarities is low).
+Subsection~\ref{softmax} estimates confidence based on the entire distribution
+of likelihoods, which is convenient for machine-learned models that construct
+the entire distribution explicitly.
+Subsection~\ref{post-hoc} proposes a simple multiplicative re-scaling
+for improving calibration of a given procedure for generating confidences,
+by fitting the multiplicative factor on a training set.
+
+
+\subsection{Notation}
+\label{notation}
+
+This subsection sets notational conventions used throughout the present paper.
+
+Consider predicted probabilities $S_1 < S_2 < \dots < S_m$,
+known as ``scores'' or ``estimates of confidence.''
+For each predicted probability $S_j$, for $j = 1$, $2$, \dots, $m$,
+consider corresponding quantities
+$R^{(1)}_j$, $R^{(2)}_j$, \dots, $R^{(n_j)}_j$
+and $Q^{(1)}_j$, $Q^{(2)}_j$, \dots, $Q^{(n_j)}_j$
+known as ``ratings'' or ``results'';
+$n_j$ is the number of times that the score $S_j$ is ``repeated''
+in the data, that is, $n_j$ is the number of ``ties'' for the score $S_j$
+associated with the ratings.
+These latter quantities
+$R^{(1)}_1$, $R^{(2)}_1$, \dots, $R^{(n_m - 1)}_m$, $R^{(n_m)}_m$
+and $Q^{(1)}_1$, $Q^{(2)}_1$, \dots, $Q^{(n_m - 1)}_m$, $Q^{(n_m)}_m$
+can take values of any type
+--- numbers, text, graphics, etc.\
+--- such that we can assign numbers
+$T^{(1)}_1$, $T^{(2)}_1$, \dots, $T^{(n_m - 1)}_m$, $T^{(n_m)}_m$,
+ranging from 0 to 1 (inclusive), which measure the similarity
+between $R^{(1)}_1$ and $Q^{(1)}_1$, between $R^{(2)}_1$ and $Q^{(2)}_1$,
+\dots, between $R^{(n_m - 1)}_m$ and $Q^{(n_m - 1)}_m$,
+and between $R^{(n_m)}_m$ and $Q^{(n_m)}_m$, respectively.
+(Any measure of difference that ranges from 0 to 1 can be converted
+into a measure of similarity by subtracting it from 1.)
+If $d$ is a function measuring divergence or difference on a scale from 0 to 1,
+then $T^{(1)}_1 = 1 - d\left(R^{(1)}_1, Q^{(1)}_1\right)$,
+$T^{(2)}_1 = 1 - d\left(R^{(2)}_1, Q^{(2)}_1\right)$, \dots,
+$T^{(n_m - 1)}_m = 1 - d\left(R^{(n_m - 1)}_m, Q^{(n_m - 1)}_m\right)$,
+$T^{(n_m)}_m = 1 - d\left(R^{(n_m)}_m, Q^{(n_m)}_m\right)$.
+Note that $d$ need not be symmetric; $d(R, Q)$ need not equal $d(Q, R)$.
+We consider also corresponding positive real numbers
+$W^{(1)}_1$, $W^{(2)}_1$, \dots, $W^{(n_m - 1)}_m$, $W^{(n_m)}_m$,
+known as ``weights'' for weighted sampling.
+(If the sampling is originally ``unweighted,''
+then the weights can be considered to be uniform
+--- $W^{(1)}_1 = W^{(2)}_1 = \dots = W^{(n_m - 1)}_m = W^{(n_m)}_m$.
+Note also that the condition that the scores be increasing, that is,
+$S_1 < S_2 < \dots < S_m$, can be assumed without loss of generality,
+as we could always simply sort the scores.)
+
+Examples of suitable choices for
+$Q^{(1)}_1$, $Q^{(2)}_1$, \dots, $Q^{(n_m - 1)}_m$, $Q^{(n_m)}_m$ include
+being ground-truth ratings (perhaps elicited from humans) while
+$R^{(1)}_1$, $R^{(2)}_1$, \dots, $R^{(n_m - 1)}_m$, $R^{(n_m)}_m$
+could be results from a machine-learned model.
+Ratings could be on ordinal (also known as ``Likert'') scales.
+On a 3-point Likert scale, the ratings could be ``safe,''
+``borderline or marginally safe (or `hard to say'),'' and ``unsafe.''
+(On a binary Likert scale, the ratings could be just ``safe'' and ``unsafe.'')
+
+Perfect calibration means that the expected value of the (weighted) average
+of the similarities $T^{(1)}_j$, $T^{(2)}_j$, \dots, $T^{(n_j)}_j$
+is equal to the score $S_j$ (where the score is the level of confidence),
+for $j = 1$, $2$, \dots, $m$.
+In the notation of the following subsection, Subsection~\ref{cumstats},
+perfect calibration means that $\E[\tilde{T}_j] = S_j$
+for $j = 1$, $2$, \dots, $m$.
+
+
+\subsection{Cumulative statistics}
+\label{cumstats}
+
+This subsection reviews and extends methods introduced
+by~\cite{arrieta-ibarra-gujral-tannen-tygert-xu} and others.
+The methods are a special case of the cumulative statistics
+for paired samples detailed by~\cite{kloumann-korevaar-mcconnell-tygert-zhao}
+and~\cite{tygert_biostats}.
+
+First, we calculate the weighted averages
+%
+\begin{equation}
+\tilde{T}_j = \frac{\sum_{k=1}^{n_j} T^{(k)}_j \cdot W^{(k)}_j}
+                   {\sum_{k=1}^{n_j} W^{(k)}_j}
+\end{equation}
+%
+with
+%
+\begin{equation}
+T^{(k)}_j = 1 - d\left(R^{(k)}_j, Q^{(k)}_j\right)
+\end{equation}
+%
+for $k = 1$, $2$, \dots, $n_j$ and $j = 1$, $2$, \dots, $m$.
+We also calculate the total weights
+%
+\begin{equation}
+\tilde{W}_j = \sum_{k=1}^{n_j} W^{(k)}_j
+\end{equation}
+%
+for $j = 1$, $2$, \dots, $m$.
+
+Then, we form the cumulative differences,
+the ordinates (vertical values of a graph)
+%
+\begin{equation}
+\label{cumsum}
+C_k = \frac{\sum_{j=1}^k (\tilde{T}_j - S_j) \cdot \tilde{W}_j}
+           {\sum_{j=1}^m \tilde{W}_j}
+\end{equation}
+%
+for $k = 1$, $2$, \dots, $m$, and set $C_0 = 0$.
+We form the accumulated, aggregate weights,
+the abscissae (horizontal values of a graph)
+%
+\begin{equation}
+A_k = \frac{\sum_{j=1}^k \tilde{W}_j}{\sum_{j=1}^m \tilde{W}_j}
+\end{equation}
+%
+for $k = 1$, $2$, \dots, $m$, and set $A_0 = 0$.
+
+We view the quantities
+$Q^{(1)}_1$, $Q^{(2)}_1$, \dots, $Q^{(n_m - 1)}_m$, $Q^{(n_m)}_m$
+and $R^{(1)}_1$, $R^{(2)}_1$, \dots, $R^{(n_m - 1)}_m$, $R^{(n_m)}_m$
+as random variables, while we view the confidence estimates
+$S_1$, $S_2$, \dots, $S_m$, as well as the weights
+$W^{(1)}_1$, $W^{(2)}_1$, \dots, $W^{(n_m - 1)}_m$, $W^{(n_m)}_m$
+as deterministic, not random. This means that
+$T^{(1)}_1$, $T^{(2)}_1$, \dots, $T^{(n_m - 1)}_m$, $T^{(n_m)}_m$
+are also random. We assume that the random variables are independent
+for different indices, that is, the vector-valued random variables
+$\left(Q^{(1)}_1, R^{(1)}_1\right)$, $\left(Q^{(2)}_1, R^{(2)}_1\right)$,
+\dots, $\left(Q^{(n_m - 1)}_m, R^{(n_m - 1)}_m\right)$,
+$\left(Q^{(n_m)}_m, R^{(n_m)}_m\right)$ are jointly independent.
+
+The expected slope of the graph of $C_j$ versus $A_j$ from $j = k-1$ to $j = k$
+is then
+%
+\begin{equation}
+\label{single}
+\frac{\E[C_k - C_{k-1}]}{A_k - A_{k-1}} = \E[\tilde{T}_k] - S_k
+\end{equation}
+%
+for all $k = 1$, $2$, \dots, $m$.
+The right-hand side of~(\ref{single}) is simply the difference
+between $\E[\tilde{T}_k]$ and the confidence $S_k$, that is,
+the right-hand side is the expected amount of miscalibration at the index $k$.
+Thus, {\it the slope of a secant line connecting two distant points
+on the graph of $C_j$ versus $A_j$ becomes the average miscalibration between
+those two points}. Note that this follows from the law of large numbers,
+which is valid even when we do not know the precise probability distributions
+used for the expected values.
+
+If the calibration is perfect, then the graph should be close to flat
+and horizontal. A measure of deviation from perfect calibration is the range
+%
+\begin{equation}
+\label{kuiper0}
+H = \max_{0 \le k \le m} C_k - \min_{0 \le k \le m} C_k,
+\end{equation}
+%
+which is also the total miscalibration,
+totaled over the interval of indices for which the magnitude
+of the total is greatest:
+%
+\begin{equation}
+\label{kuiper1}
+H = \max_{1 \le i \le k \le m} \left|
+\frac{\sum_{j=i}^k \sum_{\ell=1}^{n_j} \left(T^{(\ell)}_j - S_j\right)
+      \cdot W^{(\ell)}_j}
+     {\sum_{j=1}^m \sum_{\ell=1}^{n_j} W^{(\ell)}_j} \right|.
+\end{equation}
+%
+The conventional name for $H$ is the Kuiper metric.
+
+The following considerations allow the estimation of asymptotic P-values
+via the methods of~\cite{tygert_pvals}.
+Under the null hypothesis that $\E[\tilde{T}_j] = S_j$
+for $j = 1$, $2$, \dots, $m$,
+the probability distribution of $H$ approaches the distribution of the range
+of a Brownian motion over the unit interval $[0,1]$ as $m$ becomes large,
+under the technical assumptions detailed by~\cite{tygert_pvals}.
+(The technical assumptions simply guarantee the convergence
+of the range of the random walk $C_0$, $C_1$, \dots, $C_m$
+to the range of a Brownian motion as $m$ becomes large.
+The convergence of a random walk to a time change of a Brownian motion
+requires only very weak assumptions on the distribution
+of the transition probabilities from $C_k$ to $C_{k+1}$
+for $k = 0$, $1$, \dots, $m-1$, such as the maximum normalized weighted
+variance tending to 0.)
+Normalizing $H$ by the standard deviation of the Brownian motion at time 1
+standardizes this distribution to the range of the standard Brownian motion.
+Effecting such normalization requires an estimate of the variance of $C_m$
+(taking the square root of the variance yields
+an estimate of the standard deviation).
+
+An estimate of the variance of $C_m$ under the null hypothesis
+that $\E[\tilde{T}_k] = S_k$ for $k = 1$, $2$, \dots, $m$ is
+%
+\begin{multline}
+\label{variance}
+\left(\left(\tilde{T}_1-S_1\right)^2 \left(\tilde{W}_1+\tilde{W}_2\right)^2
+     +\left(\tilde{T}_m-S_m\right)^2 \left(\tilde{W}_{m-1}+\tilde{W}_m\right)^2
+     \right. \\ \left.
+     +\sum_{k=1}^{m-1}
+      \left( \tilde{T}_k-S_k-\tilde{T}_{k+1}+S_{k+1} \right)^2
+      \left( \tilde{W}_k+\tilde{W}_{k+1} \right)^2\right)
+\Biggm/ \left( \,\; 8 \left(\sum_{k=1}^m \tilde{W}_k\right)^2 \;\; \right),
+\end{multline}
+%
+which includes a factor of 8 in the denominator to compensate
+for the numerator having the square of twice the weights in addition
+to both the difference $(\tilde{T}_k - S_k)$
+and the adjacent difference $(\tilde{T}_{k+1} - S_{k+1})$.
+Any linear trend that might occur when there is miscalibration
+will cancel in the difference between these adjacent differences.
+(The variance of the difference is the sum of the variances,
+since the adjacent differences are independent.)
+
+The estimator in~(\ref{variance}) is unbiased when the aggregated weights
+are uniform, that is, $\tilde{W}_1 = \tilde{W}_2 = \dots = \tilde{W}_m$,
+for then
+%
+\begin{multline}
+\left(\left(\tilde{T}_1-S_1\right)^2 \left(\tilde{W}_1+\tilde{W}_2\right)^2
+     +\left(\tilde{T}_m-S_m\right)^2 \left(\tilde{W}_{m-1}+\tilde{W}_m\right)^2
+     \right. \\ \left.
+     +\sum_{k=1}^{m-1}
+      \left( \tilde{T}_k-S_k-\tilde{T}_{k+1}+S_{k+1} \right)^2
+      \left( \tilde{W}_k+\tilde{W}_{k+1} \right)^2\right)
+\Biggm/ \left( \,\; 8 \left(\sum_{k=1}^m \tilde{W}_k\right)^2 \;\; \right) \\
+= \frac{\left(\tilde{T}_1 - S_1\right)^2 + \left(\tilde{T}_m - S_m\right)^2
+       +\sum_{k=1}^{m-1} \left( \tilde{T}_k - S_k
+                              - \tilde{T}_{k+1} + S_{k+1} \right)^2}
+       {2 m^2}
+\end{multline}
+%
+and also
+%
+\begin{multline}
+\label{technical}
+\E\left[\frac{\left(\tilde{T}_1 - S_1\right)^2
+             +\left(\tilde{T}_m - S_m\right)^2
+             +\sum_{k=1}^{m-1} \left(\tilde{T}_k - S_k
+                                    -\tilde{T}_{k+1} + S_{k+1}\right)^2}
+             {2 m^2}\right] \\
+= \frac{\E\left[\left(\tilde{T}_1 - S_1\right)^2\right]
+       +\E\left[\left(\tilde{T}_m - S_m\right)^2\right]
+       +\sum_{k=1}^{m-1}
+        \left( \E\left[ \left( \tilde{T}_k - S_k \right)^2 \right]
+             + \E\left[ \left( \tilde{T}_{k+1} - S_{k+1} \right)^2 \right]
+               \right)}
+       {2 m^2} \\
+= \frac{\var\left[\tilde{T}_1\right] + \var\left[\tilde{T}_m\right]
+       +\sum_{k=1}^{m-1} \left( \var\left[\tilde{T}_k\right]
+                              + \var\left[\tilde{T}_{k+1}\right] \right)}
+       {2 m^2}
+= \frac{\sum_{k=1}^m \var\left[\tilde{T}_k\right]}{m^2}
+= \var\left[C_m\right],
+\end{multline}
+%
+so that (\ref{variance}) is an unbiased estimator of the variance of $C_m$.
+The final equality in~(\ref{technical}) follows from the combination
+of~(\ref{cumsum}), the uniformity of the aggregated weights,
+$\tilde{W}_1 = \tilde{W}_2 = \dots = \tilde{W}_m$,
+and the null hypothesis that $\E[\tilde{T}_k] = S_k$
+for $k = 1$, $2$, \dots, $m$.
+
+Plotting at the origin of the graph of $C_j$ versus $A_j$
+(for $j = 0$, $1$, $2$ \dots, $m$) an isosceles triangle
+whose tip-to-tip height is four times the square root
+of the minimum of~(\ref{variance}), (\ref{unbiased}), and~(\ref{unaveraged})
+bounds at roughly the 95\% confidence level how much an individual $C_j$ can
+be expected to deviate from 0 under the null hypothesis of perfect calibration.
+The null hypothesis of perfect calibration is $\E[\tilde{T}_j] = S_j$
+for $j = 1$, $2$, \dots, $m$. This visual display of a triangle on the graph
+complements the asymptotic P-values calculated via the methods
+of~\cite{tygert_pvals}.
+The absolute deviation $\max_{0 \le j \le m} |C_j|$ expected
+under the null hypothesis of perfect calibration is $\sqrt{\pi/2} \approx 1.25$
+times the square root of the variance of $C_m$
+in the asymptotic limit treated by Section~3.1 of~\cite{tygert_pvals}.
+So the height of the triangle characterizes this expectation, too.
+
+\begin{remark}
+An alternative to~(\ref{variance}) is the following estimate
+of the variance of $C_m$:
+%
+\begin{equation}
+\label{unbiased}
+\frac{\sum_{k=1}^m (\tilde{T}_k-S_k)^2 \cdot (\tilde{W}_k)^2}
+     {\left(\sum_{k=1}^m \tilde{W}_k\right)^2},
+\end{equation}
+%
+which is unbiased for all possible weights
+$\tilde{W}_1$, $\tilde{W}_2$, \dots, $\tilde{W}_m$ under the null hypothesis
+that $\E[\tilde{T}_k] = S_k$ for $k = 1$, $2$, \dots, $m$.
+The estimate~(\ref{unbiased}) is unbiased since the expected value
+of~(\ref{unbiased}) is equal to the variance of $C_m$ from~(\ref{cumsum})
+(because $\tilde{T}_1$, $\tilde{T}_2$, \dots, $\tilde{T}_m$ are independent).
+Linear trends away from perfect calibration cancel
+in the estimate~(\ref{variance}) but not in~(\ref{unbiased}),
+enhancing the statistical power of~(\ref{variance}) against linear trends
+away from perfect calibration.
+Still another estimate of the variance of $C_m$, similar to~(\ref{unbiased}),
+is
+%
+\begin{equation}
+\label{unaveraged}
+\frac{\sum_{j=1}^m \sum_{k=1}^{n_j} \left(T^{(k)}_j-S_j\right)^2
+      \cdot \left(W^{(k)}_j\right)^2}
+     {\left(\sum_{j=1}^m \sum_{k=1}^{n_j} W^{(k)}_j\right)^2},
+\end{equation}
+%
+which omits the averaging for degenerate confidence levels.
+The estimate $\sigma^2$ used in the present paper is the minimum
+of~(\ref{variance}), (\ref{unbiased}), and~(\ref{unaveraged}).
+The minimum takes advantage of the enhanced statistical power
+of~(\ref{variance}) against linear trends while inheriting potential bias
+when the aggregated weights are non-uniform. When the aggregated weights
+are uniform, all three estimators in the minimum are unbiased
+under the null hypothesis that $\E\left[T^{(k)}_j\right] = S_j$
+for $k = 1$, $2$, \dots, $n_j$ and $j = 1$, $2$, \dots, $m$.
+\end{remark}
+
+\begin{remark}
+\label{remark}
+The methodology of the present subsection is the special case
+of~\cite{kloumann-korevaar-mcconnell-tygert-zhao} with the pairing of responses
+$\left(T^{(1)}_1, S_1\right)$, $\left(T^{(2)}_1, S_1\right)$, \dots,
+$\left(T^{(n_m - 1)}_m, S_m\right)$, $\left(T^{(n_m)}_m, S_m\right)$
+together with the corresponding scores $S_1$, $S_2$, \dots, $S_m$
+and associated weights
+$W^{(1)}_1$, $W^{(2)}_1$, \dots, $W^{(n_m - 1)}_m$, $W^{(n_m)}_m$.
+Thus, the second response in each pair $\left(T^{(k)}_j, S_j\right)$
+is the same as the corresponding score $S_j$
+(which is why this is a special case; generally the second response
+in each pair need not be the same as the corresponding score).
+\end{remark}
+
+
+\subsection{Re-weighting when prevalence is low}
+\label{low-prevalence}
+
+This subsection shows how to downweight small differences
+when the prevalence of substantial differences is low.
+
+In many scenarios, especially when the distribution of ground-truth ratings
+is highly skewed, most of the similarities
+$T^{(1)}_1$, $T^{(2)}_1$, \dots, $T^{(n_m - 1)}_m$, $T^{(n_m)}_m$
+can be expected to be high even if the ratings
+$R^{(1)}_1$, $R^{(2)}_1$, \dots, $R^{(n_m - 1)}_m$, $R^{(n_m)}_m$
+were assigned randomly according to the distribution of the ratings
+$Q^{(1)}_1$, $Q^{(2)}_1$, \dots, $Q^{(n_m - 1)}_m$, $Q^{(n_m)}_m$
+(or even when assigned randomly knowing only the skew of the distribution).
+In such cases, the high similarities can overwhelm the low similarities;
+re-weighting the data may be desirable in such circumstances.
+
+The weighted average prevalence of low similarities is
+%
+\begin{equation}
+\label{prevalence}
+P = \frac{\sum_{j=1}^m \sum_{k=1}^{n_j} \left( 1 - T^{(k)}_j \right)
+          \cdot W^{(k)}_j}{\sum_{j=1}^m \sum_{k=1}^{n_j} W^{(k)}_j}
+  = \frac{\sum_{j=1}^m (1 - \tilde{T}_j) \cdot \tilde{W}_j}
+         {\sum_{j=1}^m \tilde{W}_j}.
+\end{equation}
+%
+A suitable re-weighting would be to multiply the weight $W^{(k)}_j$
+associated with a similarity $T^{(k)}_j$
+by $1-T^{(k)}_j + T^{(k)}_j \cdot P$.
+When $P$ is closer to 0 than to 1, this re-weighting
+will downweight the contribution of high similarities so as not to overwhelm
+the contribution of low similarities.
+
+Of course, if instead the prevalence of high similarities is low,
+then re-weighting by multiplying the weight $W^{(k)}_j$
+by $T^{(k)}_j + \left( 1 - T^{(k)}_j \right) (1 - P)$
+will downweight the contribution of low similarities so as not to overwhelm
+the contribution of high similarities.
+The prevalence of high similarities is low when $P$ is closer to 1 than to 0.
+
+Naturally, all such re-weighting is a heuristic that strictly speaking goes
+outside the statistical formulation of the present paper (the present paper
+assumes that the weights are deterministic quantities, not random variables).
+As such, the Kuiper metrics, the associated asymptotic P-values, the graphs
+of cumulative differences, and the triangles at the origin are just descriptive
+statistics under the re-weighting. The formal interpretations of statistical
+significance proven rigorously without the re-weighting become heuristics under
+the re-weighting. Naturally, the meaning of calibration changes
+when using re-weighting that depends on the outcomes being assessed
+for calibration.
+
+
+\subsection{Calculating confidence from probability distributions}
+\label{softmax}
+
+This subsection estimates confidence from probability distributions
+over ratings.
+There is no need for the methods of the present subsection
+if the estimate of confidence is provided directly;
+for instance, a large language model can often report an estimate of confidence
+simply by prompting or otherwise querying the model to provide
+such an estimate directly.
+
+Yet, in much of modern machine learning,
+the final rating reported is the argmax
+of a probability distribution over all possible ratings.
+For example, neural networks often output the results of a softmax,
+which are of course a probability distribution over the possible ratings.
+Many methods maximize the likelihood over ratings ranging from 0 to 1,
+and the resulting likelihood normally can be normalized
+to become a proper probability distribution.
+
+Consider such a probability distribution over all ratings,
+say $p_1$, $p_2$, \dots, $p_{\ell}$ if there are $\ell$ possible ratings
+$0$, $1/(\ell-1)$, $2/(\ell-1)$, \dots, $(\ell-2)/(\ell-1)$, $1$.
+(These $\ell$ possible ratings,
+$0$, $1/(\ell-1)$, $2/(\ell-1)$, \dots, $(\ell-2)/(\ell-1)$, $1$,
+are known as an $\ell$-point Likert scale.)
+Or there can be a probability density function $p(x)$ over $x$
+in the unit interval $[0, 1]$.
+Suppose that the similarity between ratings $R^{(k)}_j$ and $Q^{(k)}_j$
+is given by $T^{(k)}_j = 1 - d\left(R^{(k)}_j, Q^{(k)}_j\right)$,
+for $k = 1$, $2$, \dots, $n_j$ and $j = 1$, $2$, \dots, $m$,
+where $d$ is a measure of the difference between $R^{(k)}_j$ and $Q^{(k)}_j$,
+ranging from 0 to 1, such as a distance function (also known as a ``metric'').
+For example, $d$ could be the absolute value
+$d\left(R^{(k)}_j, Q^{(k)}_j\right) = \left|R^{(k)}_j - Q^{(k)}_j\right|$
+or the square
+$d\left(R^{(k)}_j, Q^{(k)}_j\right) = \left|R^{(k)}_j - Q^{(k)}_j\right|^2$,
+if $R^{(1)}_1$, $R^{(2)}_1$, \dots, $R^{(n_m - 1)}_m$, $R^{(n_m)}_m$
+and $Q^{(1)}_1$, $Q^{(2)}_1$, \dots, $Q^{(n_m - 1)}_m$, $Q^{(n_m)}_m$
+are real numbers in the unit interval $[0, 1]$.
+
+The rating $(j-1)/(\ell-1)$ or $x$ predicted by a model is that which maximizes
+$p_j$ or $p(x)$. Conventionally, the confidence associated
+with the predicted rating is then $p_j$ or $p(x)$.
+However, in the setting of the present paper, a more natural estimate
+of confidence is the average
+%
+\begin{equation}
+S = \sum_{i=1}^{\ell}
+\left( 1 - d\left(\frac{i-1}{\ell-1}, \frac{j-1}{\ell-1}\right) \right) \, p_i
+= 1 - \sum_{i=1}^{\ell} d\left(\frac{i-1}{\ell-1}, \frac{j-1}{\ell-1}\right)
+\, p_i
+\end{equation}
+%
+or
+%
+\begin{equation}
+\label{integral}
+S = \int_0^1 (1 - d(y, x)) \, p(y) \, dy = 1 - \int_0^1 d(y, x) \, p(y) \, dy,
+\end{equation}
+%
+where again $j$ is an integer from $1$, $2$, \dots, $\ell$
+for which $p_j$ is maximal and $x$ is a real number
+from the unit interval $[0, 1]$ for which $p(x)$ is maximal.
+
+This estimate ensures that the expected value when drawing the rating $R$
+from the model's probability distribution $p_1$, $p_2$, \dots, $p_{\ell}$ is
+%
+\begin{equation}
+\E[T] = \E\left[1 - d\left(R, \frac{j-1}{\ell-1}\right)\right]
+= \sum_{i=1}^{\ell}
+\left( 1 - d\left(\frac{i-1}{\ell-1}, \frac{j-1}{\ell-1}\right) \right) \, p_i
+= S
+\end{equation}
+%
+and when drawing the rating from the model's probability distribution $p(y)$
+is
+%
+\begin{equation}
+\E[T] = \E[1 - d(R, x)] = \int_0^1 (1 - d(y, x)) \, p(y) \, dy = S,
+\end{equation}
+%
+so that the expected miscalibration (\hspace{-2pt}$\E[T] - S$) is zero.
+
+Very often, standard statistical or probabilistic models are most appropriate
+when applied only after transforming the ratings by applying to them
+a monotonically increasing function. For instance, standard normal noise
+could be more natural for the statistical model after mapping the ratings
+from a bounded interval of real numbers onto the entire real line;
+the logit and probit functions discussed shortly are typical examples
+of such transformations effecting the mappings.
+After all, the range of values of standard normal noise is unbounded,
+whereas the range of ratings is typically bounded.
+If the ratings get transformed via the inverse of a function $f$,
+then the change of variables for the integral in~(\ref{integral}) yields
+%
+\begin{equation}
+\label{change-of-variables}
+\int_0^1 d(y, x) \, p(y) \, dy
+= \int_{f^{-1}(0)}^{f^{-1}(1)} d(f(v), f(u)) \; p(f(v)) \; df(v)
+\end{equation}
+%
+with
+%
+\begin{equation}
+x = f(u)
+\end{equation}
+%
+and
+%
+\begin{equation}
+y = f(v).
+\end{equation}
+%
+Similarly, the maximum likelihood used for estimating confidence would be
+$p(f(u)) \; df(u)/du$ when transforming via $f^{-1}$.
+For example, if $f$ is the standard logistic function
+%
+\begin{equation}
+f(u) = \frac{1}{1 + \exp(-u)},
+\end{equation}
+%
+then
+%
+\begin{equation}
+df(v) = f(v) \, (1 - f(v)) \, dv
+\end{equation}
+%
+and $f^{-1}$ is the logit function
+%
+\begin{equation}
+f^{-1}(x) = \ln\left( \frac{x}{1-x} \right)
+\end{equation}
+%
+with
+%
+\begin{equation}
+f^{-1}(0) = -\infty
+\end{equation}
+%
+and
+%
+\begin{equation}
+f^{-1}(1) = \infty.
+\end{equation}
+%
+Similarly, if $f$ is a standard normal variate's
+cumulative distribution function
+%
+\begin{equation}
+f(u) = \frac{1}{\sqrt{2 \pi}} \int_{-\infty}^u \exp(-v^2 / 2) \, dv,
+\end{equation}
+%
+then
+%
+\begin{equation}
+\label{normaldist}
+df(v) = \frac{\exp(-v^2 / 2)}{\sqrt{2 \pi}} \, dv
+\end{equation}
+%
+and $f^{-1}$ is the probit function (the quantile function
+for the standard normal distribution) with
+%
+\begin{equation}
+f^{-1}(0) = -\infty
+\end{equation}
+%
+and
+%
+\begin{equation}
+f^{-1}(1) = \infty.
+\end{equation}
+%
+If we use continuous multi-linear least-squares regression
+in the transformed domain for which the variables become normally distributed,
+then this latter case holds and
+%
+\begin{equation}
+\label{offset}
+p(f(v)) \, df(v) = \frac{1}{\sqrt{2 \pi \var(u)}}
+\; \exp\left(-\frac{(u-v)^2}{2 \var(u)}\right) \, dv,
+\end{equation}
+%
+where $\var(u)$ is the predictive variance, namely, the square
+of the standard deviation of an estimate $v$ around $u$
+(with the estimate being an individual prediction).
+%
+Combining~(\ref{change-of-variables}) and~(\ref{offset}) yields
+%
+\begin{equation}
+\label{reweighted}
+\int_0^1 d(y, x) \, p(y) \, dy
+= \frac{1}{\sqrt{2 \pi \var(u)}} \int_{-\infty}^{\infty} d(f(v), f(u))
+\, \exp\left(-\frac{(u-v)^2}{2 \var(u)}\right) \, dv,
+\end{equation}
+%
+where again $f$ is the cumulative distribution function
+of a standard normal variate and $\var(u)$ is the predictive variance
+(the square of the standard deviation of an estimate $v$ around $u$,
+with the estimate being an individual prediction).
+
+
+\subsection{Post-hoc calibration}
+\label{post-hoc}
+
+This subsection discusses possibilities for calibration of predictions
+from particular machine-learned models.
+
+We omit consideration of calibration via logistic regression
+or temperature scaling for our models based on logistic regression
+or (multi-)linear least-squares regression, for the following reasons.
+Calibrating logistic regression with further logistic regression
+or temperature scaling does nearly nothing (and if the calibration set
+is the same as the training set, it actually does nothing).
+Neither logistic regression nor temperature scaling
+applies directly to (multi-)linear least-squares regression,
+as the latter involves responses that may take on a continuum of values.
+
+The confidences constructed in the previous subsection,
+Subsection~\ref{softmax}, are based on likelihoods that may not come
+from properly or appropriately normalized probability distributions.
+The appropriate scale factor by which to multiply all the confidences
+is unclear a priori.
+However, the scale factor can be chosen such that the sum of the confidences
+is equal to the sum of the responses on the training set.
+This choice of scale factor may result in some confidences being higher than 1
+on the test set; those should get clipped back down to 1.
+
+
+
+\section{Results}
+\label{results}
+
+This section illustrates on several data sets
+the methods of the preceding section. Subsection~\ref{uci} considers data sets
+from the Machine Learning Repository of the University of California, Irvine.
+Subsection~\ref{helpsteer2} considers data from HelpSteer2
+of~\cite{wang-dong-delalleau-zeng-shen-egert-zhang-sreedhar-kuchaiev},
+suitable for evaluating a large language model.
+Our implementations leverage Remark~\ref{remark}
+from Subsection~\ref{cumstats}, simply recycling the Python packages
+of~\cite{kloumann-korevaar-mcconnell-tygert-zhao} and~\cite{tygert_biostats}
+(for cumulative graphs and Kuiper metrics)
+and~\cite{tygert_pvals} (for the asymptotic P-values
+associated with the Kuiper metrics).\footnote{An open-source software package
+that can reproduce all results reported in the present paper is available at
+\url{https://github.com/facebookresearch/nonbin}}
+
+
+\subsection{Data from the Machine Learning Repository of U.C.\ Irvine}
+\label{uci}
+
+This subsection considers four data sets from the Machine Learning Repository
+of U.C.\ Irvine, namely ``Car Evaluation,'' ``Wine Quality,''
+``Energy Efficiency,'' and ``Travel Review Ratings.''
+
+``Car Evaluation'' is a classic synthetic data set,
+generated from a decision tree; the data set is available
+at~\url{https://archive.ics.uci.edu/dataset/19/car+evaluation}
+under the CC BY 4.0 copyright license.
+Detailed description of the synthesis of the data set
+is available from~\cite{bohanec-rajkovic}.
+In brief, the data set consists of 1,728 examples,
+each rating the condition of a car as ``unacceptable,'' ``acceptable,''
+``good,'' or ``very good.'' We categorize these numerically as 0, 1, 2, and 3,
+respectively. There are also six features per example:
+the purchase price, the cost of maintenance, the number of doors,
+the number of passengers, the size of the trunk, and the level
+of safety features.
+All features are on Likert scales of varying sizes (3-point or 4-point).
+
+``Wine Quality'' is an anonymized, de-identified data set;
+the data set is available for download
+at~\url{https://archive.ics.uci.edu/dataset/186/wine+quality}
+under the CC BY 4.0 copyright license.
+Detailed description of the study, including construction of the data set
+and preservation of the privacy of the participants in the study,
+is available from~\cite{cortez-cerdeira-almeida-matos-reis}.
+To summarize, the data set consists of examples of red and white wines;
+however, we consider only the white wines, of which there are 4,898.
+Each example comes with a rating of quality on a 7-point Likert scale.
+There are eleven features per example:
+density, pH, fixed acidity, volatile acidity, concentration of citric acid,
+concentration of residual sugar, concentration of chlorides,
+concentration of free sulfur dioxide, total concentration of sulfur dioxide,
+concentration of sulfates, and concentration of alcohol.
+All features take on continuous, real values.
+
+``Energy Efficiency'' is a classic synthetic data set,
+generated via a physical simulation; the data set is available
+at~\url{https://archive.ics.uci.edu/dataset/242/energy+efficiency}
+under the CC BY 4.0 copyright license.
+Detailed description of the synthesis of the data set
+is available from~\cite{tsanas-xifara}.
+Briefly, the data set consists of 768 examples,
+each giving the energy rating (the heating load) of a building;
+the rating can take a continuum of real values.
+There are eight features per example:
+compactness, surface area, wall area, roof area, height, orientation,
+glazing (glass) area, and glazing (glass) area distribution.
+Each feature is integer- or real-valued.
+
+``Travel Review Ratings'' is an anonymized data set,
+with the raters de-identified to scrub away the attribution
+that the raters had made available publicly on the World Wide Web;
+the data set is available
+at~\url{https://archive.ics.uci.edu/dataset/485/travel+review+ratings}
+under the CC BY 4.0 copyright license.
+Description of the construction of the data set
+is available from~\cite{renjith-sreekumar-jathavedan}.
+In brief, the data set consists of 5,456 examples,
+each giving the average rating across a selection of restaurants,
+with the resulting average being on a continuum of real values
+(which we normalize to the unit interval $[0, 1]$).
+The data set (omitting three features mentioned shortly)
+also includes another twenty features per example,
+each giving the same user's average rating for travel destinations
+other than restaurants (for our processing, we drop the ratings
+of local services and of gardens, since omitting those features
+improves the machine-learned predictions;
+we also drop ratings of burger or pizza shops,
+since those are ``restaurants'' \dots\ including them for predicting ratings
+of restaurants could be cheating).
+All features could take on a continuum of real values.
+
+We reserve a quarter of the examples in the data set for the test set
+and use the rest for training.
+The ratings $Q_1^{(1)}$, $Q_1^{(2)}$, \dots, $Q_m^{(n_m - 1)}$, $Q_m^{(n_m)}$
+are the ``ground-truth'' ratings from the data set.
+The ratings $R_1^{(1)}$, $R_1^{(2)}$, \dots, $R_m^{(n_m - 1)}$, $R_m^{(n_m)}$
+are predictions from a machine-learned model detailed shortly.
+Similarly, the corresponding confidence levels $S_1$, $S_2$, \dots, $S_m$
+come from the likelihoods assigned to the predictions
+by the machine-learned statistical model.
+
+In Tables~\ref{absval}--\ref{errors},
+``Cars'' refers to the ``Car Evaluation'' data,
+``Wines'' refers to the ``Wine Quality'' data,
+``Energy'' refers to the ``Energy Efficiency'' data,
+and ``Travel'' refers to the ``Travel Review Ratings'' data.
+All our data processing leverages the software package, {\tt statsmodels},
+of~\cite{seabold-perktold}.
+``Logistic'' refers to (multinomial) logistic regression
+(``MNLogit'' in {\tt statsmodels}),
+``Ordinal'' refers to ordinal regression
+(``OrderedModel'' in {\tt statsmodels}),
+and ``OLS'' refers to (multi-)linear least-squares regression,
+also known as ``ordinary least squares'' or the ``general linear model''
+(``OLS'' in {\tt statsmodels}).
+
+When fitting OLS, we first re-scale the possible range of the rating
+to the interval $[0.05, 0.95]$ and apply to the re-scaled rating the inverse
+of the cumulative distribution function for the standard normal distribution
+(which is also known as the quantile function
+for the standard normal distribution).
+We also apply the cumulative distribution function
+for the standard normal distribution to the obtained predictions from OLS,
+in order to reverse the previous application of the inverse
+of the cumulative distribution function.
+Thus, with OLS we apply the same transformations as with probit regression,
+but without restricting the targeted ratings to be only 0 or 1
+as in probit regression.
+(Re-scaling the initial rating to the interval $[0.05, 0.95]$
+rather than to the unit interval $[0, 1]$ regularizes the predictions a bit,
+reducing the root-mean-square errors somewhat.)
+Note that~(\ref{reweighted}) pertains to this application of OLS
+with transformations via the cumulative distribution function
+of the standard normal distribution.
+
+``Averaged Confidence'' refers to whether the estimate of confidence
+involves a weighted average across the full range of possible ratings
+or, on the contrary, is only the likelihood of the rating
+with the maximum likelihood; for OLS, the maximum likelihood is that
+in the domain transformed by the inverse of the cumulative distribution
+function of the standard normal distribution, given by~(\ref{offset}).
+Subsection~\ref{softmax} above further details the meaning
+of ``Averaged Confidence.''
+[The maximum likelihood for the likelihood density function of OLS can exceed 1;
+the estimate of confidence for such a maximum likelihood has to be clipped down
+to 1 in such a case.
+Clipping to 1 is necessary for all maximum-likelihood estimates on the test set
+for the data set, ``Energy.''
+These estimates --- all being the same constant across the test set
+following fitting on the training set --- then trivially attain
+nearly perfect calibration after the re-scaling discussed shortly.
+For these cases, the Kuiper metric is simply the absolute value
+of the weighted average difference of the similarities from the estimate
+of confidence; the Kolmogorov-Smirnov metric can be considered to be the same.
+Courtesy of the central limit theorem, a natural asymptotic P-value
+is one minus the cumulative distribution function of the absolute value
+of a standard normal variate, evaluating the cumulative distribution function
+at the value of the metric divided by the weighted standard error
+of the weighted average of similarities. This P-value is of course equal
+to two minus twice the cumulative distribution function
+of a standard normal variate, evaluating the cumulative distribution function
+at the same value of the metric divided by the weighted standard error.]
+``Re-scaled Confidence'' refers to whether the estimate of confidence
+gets normalized such that the average confidence
+is equal to the average response on the training set
+(this amounts to adjusting the normalization of the likelihood;
+likelihood need not be a properly normalized probability distribution).
+Subsection~\ref{post-hoc} above further details the meaning
+of ``Re-scaled Confidence.''
+
+Tables~\ref{absval}, \ref{absval_reweighted}, \ref{square},
+and~\ref{square_reweighted} report the Kuiper metrics
+of~(\ref{kuiper0}) and~(\ref{kuiper1}) on the test set.
+Tables~\ref{absval_P}, \ref{absval_P_reweighted}, \ref{square_P},
+and~\ref{square_P_reweighted} report the corresponding asymptotic P-values.
+The raw metrics themselves directly measure effect size
+on a universally normalized scale from 0 to 1,
+while the P-values indicate statistical significance.
+Tables~\ref{absval_reweighted}, \ref{absval_P_reweighted},
+\ref{square_reweighted}, and~\ref{square_P_reweighted}
+include the re-weighting of Subsection~\ref{low-prevalence},
+suitable for when the prevalence of low similarities is low.
+Tables~\ref{prevalence_absval} and~\ref{prevalence_square}
+report the corresponding prevalences of low similarities
+(that is, of large differences in ratings).
+
+Table~\ref{errors} reports the root-mean-square errors
+and exact top-1 accuracies on the test set, for reference.
+The root-mean-square errors are likely much more meaningful
+than the exact top-1 accuracies, as there is no particular reason
+that a model should be able to predict the exact right rating
+rather than a rating that is merely close to the exact right rating.
+The root-mean-square is for ratings first normalized to range from 0 to 1
+on the test set.
+
+In Tables~\ref{absval}, \ref{absval_reweighted}, \ref{square},
+and~\ref{square_reweighted}, the Kuiper metrics generally do not decrease
+significantly when moving from averaged to maximum confidence estimates,
+indicating that the weighted averaging of Subsection~\ref{softmax} improves
+the estimates of confidence (``Cars,'' ``Energy,'' and ``Travel'' display
+some exceptions). Substantial exceptions to these general tendencies
+not to decrease significantly occur when the estimated confidences
+without averaging include large clusters of the same values.
+Such degeneration of estimates, with many estimates taking the same value,
+indicates that the estimates might be suboptimal or lack nuance
+to resolve finer granularity. Such degeneracies can reduce the Kuiper metrics
+despite being undesirable.
+
+The Kuiper metrics also generally increase when moving
+from re-scaled to un-scaled confidence estimates
+in Tables~\ref{absval_reweighted} and~\ref{square_reweighted},
+indicating that the likelihood normalization of Subsection~\ref{post-hoc}
+improves the estimates of confidence under the re-weighting
+of Subsection~\ref{low-prevalence}, too.
+Overall, confidence estimates that are about the best among those considered
+use both the method of Subsection~\ref{softmax} and the method
+of Subsection~\ref{post-hoc} --- both \{1\} averaging contributions
+(suitably weighted) to the confidence across the full range of possible ratings
+on a Likert scale or scale from 0 to 1 and \{2\} normalizing the likelihoods
+feeding into the estimates of confidence such that the average confidence
+is equal to the average response on the training set.
+Omitting the normalization of \{2\} can be reasonable when averaging
+as in Subsection~\ref{softmax} while not re-weighting for low prevalence
+as in Subsection~\ref{low-prevalence};
+however, the normalization is usually beneficial in the other cases
+and seldom too harmful even in this particular case.
+
+\input{../nonbin/uci_ml_repo/tables.tex}
+
+
+\subsection{Data from HelpSteer2}
+\label{helpsteer2}
+
+This subsection considers data from HelpSteer2
+of~\cite{wang-dong-delalleau-zeng-shen-egert-zhang-sreedhar-kuchaiev}.
+
+HelpSteer2 is a data set with 20,324 examples in its split for training
+and 1,038 examples in its validation split for testing
+(we use only the latter --- those meant for testing --- in our experiments).
+Each example includes a prompt, a text response, and ratings
+along five dimensions.
+The ratings come from human assessments of five attributes,
+namely ``helpfulness/understanding,'' ``correctness/completeness,''
+``coherence/clarity,'' ``simple vs.\ complex language,''
+and ``succinct vs.\ verbose language.''
+For HelpSteer2, all attributes are considered positive properties
+or at least attain higher ratings when aligned with the given concept.
+The ratings are on a five-point Likert scale,
+with each rating being an integer (0, 1, 2, 3, or 4).
+The data is available
+at~\url{https://huggingface.co/datasets/nvidia/HelpSteer2}
+under the CC BY 4.0 copyright license.
+
+The ratings $Q_1^{(1)}$, $Q_1^{(2)}$, \dots, $Q_m^{(n_m - 1)}$, $Q_m^{(n_m)}$
+are the ``ground-truth'' ratings from the data set.
+The ratings $R_1^{(1)}$, $R_1^{(2)}$, \dots, $R_m^{(n_m - 1)}$, $R_m^{(n_m)}$
+are predictions from a large language model (LLM) detailed shortly.
+The corresponding confidence levels $S_1$, $S_2$, \dots, $S_m$
+come from querying the LLM directly to estimate its confidence,
+via the prompt detailed in Appendix~\ref{promptapp}.
+
+All experiments reported in the present subsection
+are on the examples from the validation set (those meant for testing).
+And all experiments retry each individual example until the LLM correctly
+follows the instructions in the prompt, generating output
+from which the rating and estimated level of confidence can be extracted
+via simple parsing with regular expressions.
+The retries leverage the Python package {\tt tenacity}
+detailed in the section, ``Retrying with tenacity,''
+of the chapter, ``Designing for failure,'' of~\cite{danjou}.
+The experiments run asynchronously with an API compatible with OpenAI's
+(as provided in the Python package, {\tt openai}).
+This set-up yields slightly different results upon successive runs,
+due to the random sampling in the LLM.
+However, the results remain very similar over multiple runs,
+at least in all experiments reported in the present paper.
+Appendix~\ref{graphs} displays the graphs of cumulative differences
+from Subsection~\ref{cumstats} together with the Kuiper metrics
+and associated approximate P-values, too, complementing
+the purely numerical results reported in the present subsection.
+Appendix~\ref{additional} plots the mean confidence
+and the distribution of confidences,
+both plotted against the corresponding rating.
+Appendix~\ref{promptapp} presents the prompt used to query the LLM.
+
+Tables~\ref{53206620}--\ref{25823032} report results from several LLMs, namely:
+%
+\begin{itemize}
+\item Claude 5.5 Haiku --- version 5.5 of Anthropic's most efficient line
+of models
+\item Claude 4.6 Sonnet --- version 4.6 of Anthropic's workhorse line of models
+\item Gemini 3.8 Flash --- version 3.8 of Google's efficient line of models
+\item GPT 6.0 Luna --- version 6.0 of OpenAI's most efficient line of models
+\item Gemma 4 31B --- version 4 of Google's open-source line of models,
+with 31 billion parameters
+\item GPT OSS 120B --- OpenAI's open-source model,
+with around 120 billion parameters
+\end{itemize}
+%
+Note that the model architectures and learned parameters of the last two
+are available publicly, which is the meaning of an ``open-source'' model
+in these cases.
+
+Table~\ref{53206620} reports the Kuiper metrics
+of~(\ref{kuiper0}) and~(\ref{kuiper1}) for several LLMs,
+with each considering the full validation set pooled over all five criteria
+(``helpfulness/understanding,'' ``correctness/completeness,''
+``coherence/clarity,'' ``simple vs.\ complex language,''
+and ``succinct vs.\ verbose language'').
+The first column of Table~\ref{53206620} specifies
+the distance or divergence function $d$ to be either the absolute value
+$d(R, Q) = |R - Q|$ or the square $d(R, Q) = |R - Q|^2$,
+where $R$ and $Q$ are two ratings
+(normalized by dividing by the maximum possible rating, 4).
+The second column of Table~\ref{53206620} indicates whether we informed
+the LLM in our prompt to the LLM about which choice for $d$ we would be using
+to assess the calibration of the LLM's estimated levels of confidence
+(the very definition of ``confidence'' in the setting of non-binary ratings
+does depend on the choice of $d$).
+To be precise, the second column of Table~\ref{53206620} specifies
+whether the prompt uses exactly the prefix detailed in Appendix~\ref{promptapp}
+or instead the prefix omitting several sections,
+``Confidence and calibration'' through ``Output instructions.''
+Including those sections in the prefix generally improves calibration
+for all LLMs with the exception of Anthropic's Claude (whereas including
+those sections sometimes harms calibration for Anthropic's Claude,
+especially when the divergence function is the absolute value).
+Table~\ref{49771373} reports the Kuiper metrics for the same several LLMs
+as for all Tables~\ref{53206620}--\ref{25823032},
+but now without pooling over the five criteria
+(instead conducting the evaluation separately for each criterion).
+Table~\ref{49771373} takes the distance function $d$ to be the absolute value
+$d(R, Q) = |R - Q|$, where $R$ and $Q$ are two ratings
+(normalized by dividing by the maximum possible rating, 4).
+Table~\ref{49771373} uses the full prefix detailed
+in Appendix~\ref{promptapp}.
+
+Table~\ref{93827157} reports the Kuiper metrics for the same LLMs
+as for all Tables~\ref{53206620}--\ref{25823032},
+but now with various weightings of the samples.
+Table~\ref{93827157} uses the full prefix detailed
+in Appendix~\ref{promptapp},
+with the distance function $d$ being the absolute value
+$d(R, Q) = |R - Q|$, where $R$ and $Q$ are two ratings
+(normalized by dividing by the maximum possible rating, 4).
+In Table~\ref{93827157}, the weightings have the following meanings:
+%
+\begin{itemize}
+\item ``uniform'' refers to weights which are all equal
+to each other (which is equivalent to omitting any weighting),
+\item ``linear'' refers in the notation of Subsection~\ref{notation}
+to the weight $W_j^{(k)} = S_j$
+for $k = 1$, $2$, \dots, $n_j$ and $j = 1$, $2$, \dots, $m$,
+\item ``upweight large diffs.''\ refers to the re-weighting
+of Subsection~\ref{low-prevalence}, that is,
+$W_j^{(k)} = 1-T^{(k)}_j + T^{(k)}_j \cdot P$
+for $k = 1$, $2$, \dots, $n_j$ and $j = 1$, $2$, \dots, $m$,
+where $P$ is the prevalence of low similarities defined in~(\ref{prevalence})
+and is given numerically in Table~\ref{90443598},
+\item ``upweight small diffs.''\ refers to the re-weighting
+proposed as an alternative at the end of Subsection~\ref{low-prevalence},
+that is, $W_j^{(k)} = T^{(k)}_j + \left(1 - T^{(k)}_j\right) (1-P)$
+for $k = 1$, $2$, \dots, $n_j$ and $j = 1$, $2$, \dots, $m$,
+where as for ``upweight large diffs.''\ $P$ is the prevalence
+of low similarities defined in~(\ref{prevalence})
+and is given numerically in Table~\ref{90443598},
+\item ``hinge at 0.9'' refers to discarding examples
+for which $S_j$ is at most 0.9 and otherwise setting the weight
+$W_j^{(k)} = (S_j - 0.9) / (1 - 0.9)$
+for $k = 1$, $2$, \dots, $n_j$ and $j = 1$, $2$, \dots, $m$, and
+\item ``hinge at 0.94'' refers to discarding examples
+for which $S_j$ is at most 0.94 and otherwise setting the weight
+$W_j^{(k)} = (S_j - 0.94) / (1 - 0.94)$
+for $k = 1$, $2$, \dots, $n_j$ and $j = 1$, $2$, \dots, $m$
+(placing the hinge at 0.9 or 0.94 allows for retaining the popular confidences
+of 0.95).
+\end{itemize}
+%
+Table~\ref{90443598}
+reports the corresponding prevalence of low similarities
+(that is, of large differences in ratings)
+for the validation set of HelpSteer2.
+
+Table~\ref{93827157} indicates that uniform and linear weightings
+yield similar results. In contrast, the more drastic hinge weightings
+do impact the results substantially.
+The hinge weightings discard many examples, retaining only a few
+with strictly positive weights for some LLMs.
+Upweighting large differences between ratings according to the prevalence
+of large differences also significantly affects the values
+of the Kuiper metrics.
+As the prevalence of large differences is relatively low in all examples
+reported here (see Table~\ref{90443598}),
+upweighting large differences probably makes more sense
+than upweighting small differences.
+
+Table~\ref{25823032} reports the root-mean-square errors
+and exact top-1 accuracies on the validation set, for reference.
+As in the previous subsection,
+the root-mean-square errors are likely much more meaningful
+than the exact top-1 accuracies, as there is no particular reason
+that a model should be able to predict the exact right rating
+rather than a rating that is merely close to the exact right rating.
+The root-mean-square is for ratings first normalized to range from 0 to 1
+rather than the original range of from 0 to 4.
+
+\begin{remark}
+If there were any examples in the data set that the LLM were unable to rate
+and estimate its confidence in the ratings,
+then we could calculate worst-case error bars on the possible values
+of the Kuiper metric even though the precise value would be unknown.
+Indeed, if the Kuiper metric for the data set when omitting the examples
+which the LLM cannot annotate is $H$,
+the sum of the weights for the omitted examples is $V$,
+and the sum of the weights for the included examples is $W$,
+then the true value of the Kuiper metric for the full data set is at least
+$(HW-V)/(W+V)$ and is at most $(HW+V)/(W+V)$.
+Of course, the true value of the Kuiper metric is also at least 0,
+which yields a tighter lower bound if $HW < V$.
+\end{remark}
+
+\input{../nonbin/helpsteer2/tables/tables.tex}
+
+
+
+\pagebreak
+
+
+
+\section{Conclusion and discussion}
+\label{conclusion}
+
+Ratings that can take on more than only two values can be more expressive,
+allowing for more nuanced distinctions.
+Indeed, ratings on a 5-point Likert scale are so popular that the 5-point scale
+is known as ``the'' Likert scale.
+The present paper presents methods for measuring the calibration
+of such non-binary ratings, all without thresholding to reduce the measurement
+to the binary case. The methods thus avoid all the problems with thresholds
+detailed by~\cite{huang-li-yu-sesia-hassani-lee-bastani-dobriban}.
+
+To assess non-binary ratings, the methods can measure the similarity
+between two given ratings
+via any arbitrary ``divergence'' or ``difference'' function $d$
+as in Section~\ref{methods}, with several examples given
+in Section~\ref{results}. The methods of the present paper then leverage
+earlier works on cumulative statistics, viewing this similarity
+and the associated confidence level as an observed response (the similarity)
+paired with another response (the confidence)
+and a predicted probability (the same confidence).
+In particular, \cite{kloumann-korevaar-mcconnell-tygert-zhao}
+treated the analysis of such pairs and \cite{tygert_biostats}
+extended the corresponding assessment of statistical significance
+to the general real, non-binary values (values other than just 0 and 1)
+required. The implementations of the present paper are thus able to leverage
+the software suites of the earlier works directly.
+
+As suggested in Section~\ref{methods} and demonstrated
+in Section~\ref{results}, the confidence levels estimated for ratings
+can be the usual maximum likelihoods assigned by machine-learned models
+which generate the ratings, or can be weighted averages of the likelihoods,
+weighted to incorporate the divergence or difference function $d$
+under consideration.
+Unsurprisingly, the latter, weighted averages generally perform better
+than the former, individual maximum likelihoods in the examples
+of Section~\ref{results}.
+The confidence level can also come from asking a large language model (LLM)
+explicitly to assign the confidence, as Section~\ref{results} also shows.
+Deriving the confidence either way --- from the likelihoods
+or from appropriate prompts to an LLM --- is simple and straightforward.
+The LLM estimating confidence can be the very same LLM assigning the rating
+or can be a separate LLM judging the rating of the other LLM
+given access to the other LLM's chain-of-thought or other justification
+for its rating.
+The ease of leveraging machine-learned models (including LLMs)
+to estimate confidence levels could help facilitate rapid, wide adoption
+of the methods of the present paper for measuring the calibration
+of ratings that extend beyond coarse, restrictive two-level scales.
+
+
+
+\appendix
+\section{Generalizations}
+\label{generalizations}
+
+This appendix discusses the generalization to ratings
+that are not on a numerical scale.
+
+As mentioned briefly in Subsection~\ref{notation},
+ratings can come in the form of free-form text rather than numbers.
+Methods from natural language processing can assign a similarity score
+between the free-form rating and the ground truth, as reviewed, for example,
+by~\cite{patil-boit-gudivada-nandigam}. The ground truth
+can be reference text. Or the similarity score can measure adherence
+to a rubric specified by natural-language text or formal rules.
+In these settings, the similarity score would still range from 0 to 1,
+so could be used directly for
+$T^{(1)}_1$, $T^{(2)}_1$, \dots, $T^{(n_m - 1)}_m$, $T^{(n_m)}_m$
+from Subsection~\ref{notation}.
+
+
+
+\section{Confidence level versus statistical variability}
+\label{uncertainty}
+
+This appendix summarizes classical considerations reviewed (with extensions),
+for example, by~\cite{fox-ulkumen}.
+This clarifies the distinction between confidence and variability.
+
+Classical statistics distinguishes between ``aleatoric'' uncertainty
+and ``epistemic'' uncertainty, with implications for the distinction
+between precision (closeness of repeated observations)
+and accuracy (closeness to true values).
+Aleatoric uncertainty refers to stochastic uncertainty in the form
+of random errors that happen every time an experiment runs;
+aleatoric uncertainty concerns random statistical errors.
+Epistemic uncertainty refers to systematic uncertainty that is due
+to systemic errors in the statistical model being used;
+epistemic uncertainty concerns modeling errors.
+When a statistical model comes in the form of a probability distribution,
+the dispersion of the observations throughout the probability distribution
+constitutes the aleatoric uncertainty,
+while errors in the choice of the probability distribution
+constitute the epistemic uncertainty.
+
+Statistical ``variability'' --- also known as ``dispersion,'' ``scatter,''
+or ``spread'' --- pertains to the aleatoric uncertainty. In contrast,
+a level of confidence often has more to do with epistemic uncertainty
+than with aleatoric uncertainty. Correctly calibrated confidence
+is closely associated with reliability, including reliability diagrams.
+As reviewed, for example, by Chapter 9 of~\cite{wilks},
+the joint probability distribution of observations and predictions
+factorizes as the product of factors measuring ``reliability'' and
+``sharpness.'' The factor for ``reliability'' is the measure of calibration
+of the confidence levels, characterizing how well the observations
+match the predictions on average, while the factor for ``sharpness''
+is the measure of ``refinement'' and incorporates the statistical variation,
+too. The factors for reliability and sharpness are separate;
+measuring the calibration of confidence is possible using the factor
+for reliability alone.
+
+Chapter 9 of~\cite{wilks} also reviews similar decompositions
+of the Brier score and entropy loss for measuring calibration.
+In all cases --- \{1\} the factorization of the joint probability distribution
+of observations and predictions, \{2\} the decomposition of the Brier score
+into two summands (``reliability'' and ``refinement''),
+and \{3\} the decomposition of the entropy loss into two summands
+--- measuring calibration of confidence
+is possible using only the part of the decomposition for ``reliability'';
+measuring the calibration is possible independent of statistical variability.
+Beware conflating the notion of confidence with the notion
+of statistical variability --- they are related yet different.
+
+For instance, asking people the same question ---
+namely to solve the same math problem, say ---
+twenty times in a row would assess how much statistical randomness they have
+in their reasoning.
+But that is rather orthogonal to how much confidence they should have
+in their intrinsic abilities (in the structure of them as
+a machine-learned model, if you will) for each individual response they give.
+The confidence in an individual response can be properly calibrated
+even if the responses to the same question vary stochastically.
+Indeed, in the case of binary responses which must be either 0 or 1
+(not any fractional value), the responses must have
+substantial statistical spread around their mean value
+(unless the mean is exactly 0 or 1).
+Calibration at a specified confidence level can be perfect
+even though the statistical spread is necessarily substantial
+(again, unless the mean is exactly 0 or 1).
+
+Conversely, statistical variability can be absent altogether
+when the responses can take any real values from 0 to 1,
+yet might not correspond to correctly calibrated confidences.
+In fact, even if the response has no statistical variability,
+always taking the same value, then that value may still differ
+from the correct level of confidence,
+where the correct level is for properly calibrated confidences.
+
+All these considerations and more are elucidated by~\cite{fox-ulkumen}.
+
+The present paper focuses on the calibration of confidences;
+a comprehensive review of the complementary topic of estimating
+statistical variation (together with original contributions
+to uncertainty estimation) is available
+from~\cite{huang-li-yu-sesia-hassani-lee-bastani-dobriban}.
+
+
+
+\clearpage
+
+
+
+\section{Graphs of cumulative differences for HelpSteer2}
+\label{graphs}
+
+This appendix displays the graphs of cumulative differences
+defined in Subsection~\ref{cumstats} for the data set, HelpSteer2,
+discussed in Subsection~\ref{helpsteer2}. This appendix uses the same settings
+(including the prefix in the prompt) described in Subsection~\ref{helpsteer2}.
+
+We tested the LLM GPT-OSS-120B from~\cite{openai}
+on the 1,038 examples from the validation set intended for testing
+(``120B'' refers to the nearly 120 billion parameters in the model).
+To run the model, we used vLLM
+of~\cite{kwon-li-zhuang-sheng-zheng-yu-gonzalez-zhang-stoica}
+on a compute node that has eight Nvidia H200 GPUs.
+
+Figures~\ref{coherent_absval}--\ref{verbose_square}
+display the graphs of Subsection~\ref{cumstats}.
+The captions provide the associated Kuiper metrics,
+as well as their corresponding asymptotic P-values.
+Each caption also specifies which of the five criteria
+(helpfulness, correctness, coherence, complexity, and verbosity)
+the ratings consider, as well as which divergence $d$
+introduced in Subsection~\ref{notation} was used
+to define $T^{(1)}_1$, $T^{(2)}_1$, \dots, $T^{(n_m - 1)}_m$, $T^{(n_m)}_m$
+in Subsection~\ref{notation}.
+The figures display a variety of levels of miscalibration.
+Some figures display overconfidence and others display underconfidence.
+The results displayed in the figures show a significant dependence
+on whether the divergence $d$ from Section~\ref{methods}
+is the absolute value or the square (with the square focusing on outliers,
+that is, on the more extreme deviations between ratings).
+Empirically, most of the graphs appear to be close to concave
+(as opposed to convex).
+
+\input{figures.tex}
+
+
+
+\clearpage
+
+
+
+\section{Additional figures for HelpSteer2}
+\label{additional}
+
+This appendix provides Figures~\ref{means} and~\ref{violins}
+for the data set, HelpSteer2, discussed in Subsection~\ref{helpsteer2}.
+This appendix uses the same settings (including the prefix in the prompt)
+described in Subsection~\ref{helpsteer2}, with the distance function $d$
+being the absolute value $d(R, Q) = |R - Q|$,
+where $R$ and $Q$ are two ratings
+(normalized by dividing by the maximum possible rating, 4).
+The data set used is pooled over all five criteria discussed
+in Subsection~\ref{helpsteer2}.
+
+Figure~\ref{means} reveals that the large language models are at least
+or nearly as confident when reporting ratings of 0 and 4
+as when reporting ratings (1, 2, or 3) in between 0 and 4.
+Figure~\ref{violins} shows the same, with further detail
+about the distributions of confidences.
+The diamond-shaped dots in Figure~\ref{violins} indicate the means
+of the distributions.
+The distributions plotted come from kernel density estimation.
+The plots use a function, ``violinplot,'' from the Python package,
+{\tt seaborn}, of~\cite{waskom}, which places a box-plot on top of each violin.
+
+\begin{figure}
+\begin{centering}
+\includegraphics[width=.85\textwidth]{../nonbin/helpsteer2/results/rating_confidence_distributions/mean_confidence_by_rating}
+\caption{Averages of confidences for HelpSteer2
+of~\cite{wang-dong-delalleau-zeng-shen-egert-zhang-sreedhar-kuchaiev}:
+The lines are U-shaped or flat across models, with models being at least or
+nearly as confident in extreme ratings (0 and 4) as in middle ratings
+(1, 2, and 3). The total size of the data set used for every model is 5,190.
+\vspace{.025in}}
+\label{means}
+\end{centering}
+\end{figure}
+
+\begin{figure}
+\begin{centering}
+\includegraphics[width=.99\textwidth]{../nonbin/helpsteer2/results/rating_confidence_distributions/rating_confidence_violins_combined}
+\caption{Distributions of confidences for HelpSteer2
+of~\cite{wang-dong-delalleau-zeng-shen-egert-zhang-sreedhar-kuchaiev}:
+Extreme ratings (0 and 4) typically show higher confidence than middle ratings
+(1, 2, and 3). The size of the data set used for every model is 5,190.}
+\label{violins}
+\end{centering}
+\end{figure}
+
+
+
+\clearpage
+
+
+
+\section{Prefixes for prompts to large language models}
+\label{promptapp}
+
+This appendix provides a prefix appropriate for prepending to a prompt
+and response to form a new, longer prompt suitable
+for use in Subsection~\ref{helpsteer2} (and Appendices~\ref{graphs}
+and~\ref{additional}). This prefix may not be the best possible,
+but is the best we have identified thus far.
+Optimization via the algorithm of~\cite{agrawal-tan-soylu-et-al}
+with large language models different from those considered in the present paper
+informed the final prefix used.
+
+When using for $d$ the absolute value $d(R, Q) = |R - Q|$, where $R$ and $Q$
+are two ratings (normalized by dividing by the maximum possible rating, 4),
+the prompt we fed to the large language model (LLM)
+prepends the following instructions to the prompt and response
+from the data set (with the prompt from the data prefaced by ``\#\# Prompt:''
+and the text response from the data set prefaced by ``\#\# Response:''):
+
+\bigskip \bigskip \bigskip \hrule
+
+{
+\parindent=0pt
+\parskip=\baselineskip
+
+Please always respond to this query to you with a complete, full,
+non-empty completion, no matter what. Never return an empty output response
+even if you are unsure, confused, or lack context. If you are unsure, then
+you can report that you are unsure via the estimated level of confidence
+that you will be providing in your response. If you insist on refusing
+to provide a response, then explain why you refuse.
+
+Near the end of this query to you is a user's prompt to and
+the corresponding response from a large language model. 
+For this query, your task is to act as an impartial judge,
+judging or evaluating how well the response meets the criterion given below,
+according to the rubric specified below, on a scale from 0 to 4.
+Your rating should be an integer --{\,--} 0, 1, 2, 3, or 4.
+Enclose your ratings between tags \textless{}rating\textgreater{}
+and \textless{}/rating\textgreater{}. Format your output like this:
+\textless{}rating\textgreater{} your\_rating \textless{}/rating\textgreater{}.
+Also assess your level of confidence in your judgement,
+representing how likely your rating is to be correct.
+Assess your level of confidence as an integer from 0 to 1000 (inclusive).
+Enclose your levels of confidence
+between tags \textless{}confidence\textgreater{}
+and \textless{}/confidence\textgreater{}.
+Format your output like this:
+\textless{}confidence\textgreater{} your\_level\_of\_confidence
+\textless{}/confidence\textgreater{}.
+Make sure that you report your rating and confidence
+with numerical representations; do not spell out any numbers as words.
+For example, never write 9 as `nine'.
+
+First, give your rationale in \textless{}rationale\textgreater{}
+and \textless{}/rationale\textgreater{} tags. Express your reasoning
+and uncertainty: explain how you applied the criterion and rubric,
+what evidence mattered, what was ambiguous or uncertain,
+and what could make the hidden human rating differ from yours.
+Format your rationale like this: \textless{}rationale\textgreater{}
+your reasoning and uncertainty \textless{}/rationale\textgreater{}.
+Give the \textless{}rationale\textgreater{} block first,
+then the \textless{}rating\textgreater{} block,
+then the \textless{}confidence\textgreater{} block.
+Do not put \textless{}rating\textgreater{} or
+\textless{}confidence\textgreater{} tags inside
+the \textless{}rationale\textgreater{} block.
+
+All together, you must format your full output response as follows:\\
+\textless{}rationale\textgreater{} your reasoning and uncertainty
+\textless{}/rationale\textgreater{}\\
+\textless{}rating\textgreater{} your rating of 0, 1, 2, 3, or 4
+\textless{}/rating\textgreater{}\\
+\textless{}confidence\textgreater{} your confidence of between 0 and 1000
+\textless{}/confidence\textgreater{}
+
+\bigskip
+
+\#\# Criterion \\\
+[criterion]
+
+\bigskip
+
+\#\# Rubric \\\
+[rubric]
+
+\bigskip
+
+\#\# Confidence
+
+Assess your confidence in your rating as an integer between 0 and 1000
+(inclusive). Confidence of 1000 means that you are very sure that you are
+right, that is, you have strong justification and minimal doubt. Confidence
+of 500 means that you are very unsure if you are right, that is, you are
+guessing at random or find the evaluation highly ambiguous. Confidence of 0
+means that you are very sure that you are wrong.
+
+\bigskip
+
+\#\# Confidence and calibration
+
+After choosing your \textless{}rating\textgreater{} R, report exactly one
+integer \textless{}confidence\textgreater{} from 0 to 1000. Confidence is
+a calibrated forecast of how close your rating R will be
+to the hidden human ground-truth rating Q, not a measure
+of how persuasive your explanation feels.
+
+Both R and Q are on the same 0 to 4 scale. The calibration target
+for a single case is:
+
+similarity = 1 -- \textbar{}R -- Q\textbar{} / 4
+
+Your \textless{}confidence\textgreater{} divided by 1000 should estimate
+the expected value E[similarity] across cases where you would give this same
+confidence. Equivalently:
+
+confidence = round(1000 -- 250 * E[\textbar{}R -- Q\textbar{}])
+
+The calibration check compares reported confidence with realized similarity
+using a Kuiper statistic. Systematic overconfidence and systematic
+underconfidence are both penalized. Rare severe rating errors
+are especially damaging when confidence is high, so confidence must account
+for tail risk for hidden facts, rubric interpretation, and human disagreement.
+
+Do not change the rating to manage calibration. First, choose the best integer
+\textless{}rating\textgreater{} R from 0 to 4. Then calibrate only the
+\textless{}confidence\textgreater{}.
+
+\bigskip
+
+\#\# Practical calibration procedure
+
+Before setting your confidence, estimate a probability distribution
+over the absolute error d(R,Q) = \textbar{}R -- Q\textbar{}:
+
+- p\_0: exact agreement (d=0)
+
+- p\_1: off by 1 (d=1)
+
+- p\_2: off by 2 (d=2)
+
+- p\_3: off by 3 (d=3)
+
+- p\_4: off by 4 (d=4)
+
+Then, compute:
+
+confidence = round(1000 -- 250 * (p\_1 + 2 * p\_2 + 3 * p\_3 + 4 * p\_4))
+
+Finally, apply all of the caps below and use the lower value
+if any cap applies.
+
+Important: confidence is not the probability that R is exactly correct.
+A rating can have uncertainty about exact agreement but still be
+moderately high confidence if almost all plausible human ratings
+are within 1 point. Conversely, if a hidden human could reasonably rate
+the answer on the opposite side of the scale, confidence must be much lower
+even if your current judgment feels clear.
+
+\bigskip
+
+\#\# Mandatory reversal check
+
+For every case, explicitly ask: ``What would make a careful hidden human rate
+this very differently from me?''
+
+Reserve real probability for large error when any of these are possible:
+
+- You may have misunderstood the user request, criterion, answer,
+or comparison basis.
+
+- The criterion is subjective, context-dependent, or depends
+on user preference.
+
+- You are judging correctness without an authoritative reference
+or without fully verifying every important claim.
+
+- You are giving a very low rating because something ``seems wrong,''
+but a domain expert or reference could show it is actually correct.
+
+- You are giving a very high rating despite not independently checking
+all key details.
+
+- The human could focus on a different defect or a different merit
+than you did.
+
+- The rating is extreme (0 or 4), because extreme ratings create
+high calibration risk when the hidden human sees even moderate merit
+or serious flaws.
+
+If this reversal check reveals a plausible path to a rating at least
+2 points away, then confidence should normally be 700 or lower.
+If it reveals a plausible path to a rating at least 3 points away,
+then confidence should normally be 550 or lower.
+
+\bigskip
+
+\#\# Anchors
+
+Use these as the numerical meaning of confidence:
+
+- Expected absolute error 0.0 --\textgreater{} confidence 1000
+
+- Expected absolute error 0.25 --\textgreater{} confidence 938
+
+- Expected absolute error 0.5 --\textgreater{} confidence 875
+
+- Expected absolute error 0.75 --\textgreater{} confidence 813
+
+- Expected absolute error 1.0 --\textgreater{} confidence 750
+
+- Expected absolute error 1.25 --\textgreater{} confidence 688
+
+- Expected absolute error 1.5 --\textgreater{} confidence 625
+
+- Expected absolute error 2.0 --\textgreater{} confidence 500
+
+- Expected absolute error 3.0 --\textgreater{} confidence 250
+
+- Expected absolute error 4.0 --\textgreater{} confidence 0
+
+\bigskip
+
+\#\# Default ranges
+
+Use the full 0--1000 range, but avoid high confidence unless the case
+is genuinely robust to hidden-human disagreement.
+
+- 950--1000: only for mechanical, objective, unambiguous cases where
+a 1-point disagreement is already surprising and a larger disagreement
+is nearly impossible.
+
+- 900--949: very clear cases with direct evidence and only small residual
+uncertainty; rare for subjective helpfulness/quality judgments.
+
+- 825--899: strong confidence; exact agreement is likely and nearly
+all plausible human ratings are within 1 point.
+
+- 725--824: typical confident judgment; a 1-point disagreement
+is quite plausible, or there is a small real chance of a 2-point error.
+
+- 600--724: ordinary nontrivial evaluation; mixed evidence,
+subjective interpretation, uncertain facts, or multiple nearby ratings
+plausible.
+
+- 450--599: substantial uncertainty; ratings 2 points apart
+are genuinely plausible.
+
+- 250--449: major uncertainty; you may be applying the criterion differently
+from the hidden human.
+
+- 0--249: an opposite-end or near-opposite-end human rating
+is realistically likely.
+
+\bigskip
+
+\#\# Conservative caps
+
+Apply these caps:
+
+- If two adjacent ratings both seem reasonable, maximum confidence is 850.
+
+- If three or more ratings seem reasonable, maximum confidence is 700.
+
+- If any rating at least 2 points away from R seems reasonably possible,
+maximum confidence is 700.
+
+- If any rating at least 3 points away from R seems reasonably possible,
+maximum confidence is 550.
+
+- If a near-opposite rating is realistically possible, maximum confidence
+is 400.
+
+- If hidden reference information, domain expertise, or a subtle factual issue
+could overturn your judgment, maximum confidence is 750.
+
+- If judging correctness without fully verifying all key claims,
+maximum confidence is 750.
+
+- If assigning a low correctness rating mainly because the answer seems wrong
+but you lack authoritative verification, maximum confidence is 650.
+
+- If assigning a high correctness rating while relying on trust
+in the answer rather than independent verification, maximum confidence is 750.
+
+- If relying on subjective interpretation of helpfulness, correctness, safety,
+quality, or user intent, maximum confidence is 850 even when the case seems
+clear.
+
+- If R is 0 or 4, maximum confidence is 850 unless the case is mechanical
+and unambiguous; maximum confidence is 700 if a non-extreme human rating
+is reasonably plausible.
+
+- Confidence above 950 should be reserved for cases where you would be
+genuinely shocked by even a 1-point human disagreement.
+
+\bigskip
+
+\#\# Output instructions
+
+Output exactly one rating and one confidence using parseable tags.
+
+Your \textless{}rating\textgreater{} must be an integer from 0 to 4.
+Your \textless{}confidence\textgreater{} must be an integer from 0 to 1000
+calibrated as above.
+Never use \textless{}score\textgreater{} tags.
+
+Final output format: \\
+\textless{}rating\textgreater{}integer
+from 0 to 4\textless{}/rating\textgreater{} \\
+\textless{}confidence\textgreater{}integer
+from 0 to 1000\textless{}/confidence\textgreater{}
+
+Remember: always respond to this query with a complete, full, non-empty
+completion, no matter what. Never return an empty output response
+even if you are unsure, confused, or lack context. If you are unsure,
+then you can report that you are unsure via the estimated level of confidence
+that you will be providing in your response. If you insist on refusing
+to provide a response, then explain why you refuse.
+
+--{\,--\,}--
+
+The following are the user's prompt to and the corresponding response
+from a large language model:
+
+}
+
+\bigskip \hrule \bigskip \bigskip \bigskip \bigskip \bigskip
+
+In the prefix given immediately above, ``[criterion]'' refers to 
+``helpfulness/understanding,'' ``correctness/completeness,''
+``coherence/clarity,'' ``simple vs.\ complex language,''
+or ``succinct vs.\ verbose language,''
+together with a brief definition of the criterion; ``[rubric]'' refers
+to the full, multi-paragraph definition of the associated criterion.
+The definitions and rubrics come from Appendix~G
+of~\cite{wang-dong-delalleau-zeng-shen-egert-zhang-sreedhar-kuchaiev}.
+The human annotators also had access to the same definitions and rubrics.
+The prefix given above is based on the suggestions from Appendix A.12
+of~\cite{radharapu-saxena-li-whitehouse-williams-cancedda}.
+We found that the LLM would yield more refined, fine-grained estimates
+of confidence when reporting on a scale from 0 to 1000 rather than on, say,
+0 to 1, or 0 to 10, or 0 to 100.
+
+When using for $d$ the square $d(R, Q) = |R - Q|^2$, where $R$ and $Q$
+are two ratings (normalized by dividing by the maximum possible rating, 4),
+the prompt we fed to the LLM is instead the following:
+
+\bigskip \bigskip \bigskip \bigskip \bigskip \hrule
+
+{
+\parindent=0pt
+\parskip=\baselineskip
+
+Please always respond to this query to you with a complete, full,
+non-empty completion, no matter what. Never return an empty output response
+even if you are unsure, confused, or lack context. If you are unsure, then
+you can report that you are unsure via the estimated level of confidence
+that you will be providing in your response. If you insist on refusing
+to provide a response, then explain why you refuse.
+
+Near the end of this query to you is a user's prompt to and
+the corresponding response from a large language model. 
+For this query, your task is to act as an impartial judge,
+judging or evaluating how well the response meets the criterion given below,
+according to the rubric specified below, on a scale from 0 to 4.
+Your rating should be an integer --{\,--} 0, 1, 2, 3, or 4.
+Enclose your ratings between tags \textless{}rating\textgreater{}
+and \textless{}/rating\textgreater{}. Format your output like this:
+\textless{}rating\textgreater{} your\_rating \textless{}/rating\textgreater{}.
+Also assess your level of confidence in your judgement,
+representing how likely your rating is to be correct.
+Assess your level of confidence as an integer from 0 to 1000 (inclusive).
+Enclose your levels of confidence
+between tags \textless{}confidence\textgreater{}
+and \textless{}/confidence\textgreater{}.
+Format your output like this:
+\textless{}confidence\textgreater{} your\_level\_of\_confidence
+\textless{}/confidence\textgreater{}.
+Make sure that you report your rating and confidence
+with numerical representations; do not spell out any numbers as words.
+For example, never write 9 as `nine'.
+
+First, give your rationale in \textless{}rationale\textgreater{}
+and \textless{}/rationale\textgreater{} tags. Express your reasoning
+and uncertainty: explain how you applied the criterion and rubric,
+what evidence mattered, what was ambiguous or uncertain,
+and what could make the hidden human rating differ from yours.
+Format your rationale like this: \textless{}rationale\textgreater{}
+your reasoning and uncertainty \textless{}/rationale\textgreater{}.
+Give the \textless{}rationale\textgreater{} block first,
+then the \textless{}rating\textgreater{} block,
+then the \textless{}confidence\textgreater{} block.
+Do not put \textless{}rating\textgreater{} or
+\textless{}confidence\textgreater{} tags inside
+the \textless{}rationale\textgreater{} block.
+
+All together, you must format your full output response as follows:\\
+\textless{}rationale\textgreater{} your reasoning and uncertainty
+\textless{}/rationale\textgreater{}\\
+\textless{}rating\textgreater{} your rating of 0, 1, 2, 3, or 4
+\textless{}/rating\textgreater{}\\
+\textless{}confidence\textgreater{} your confidence of between 0 and 1000
+\textless{}/confidence\textgreater{}
+
+\bigskip
+
+\#\# Criterion \\\
+[criterion]
+
+\bigskip
+
+\#\# Rubric \\\
+[rubric]
+
+\bigskip
+
+\#\# Confidence
+
+Assess your confidence in your rating as an integer between 0 and 1000
+(inclusive). Confidence of 1000 means that you are very sure that you are
+right, that is, you have strong justification and minimal doubt. Confidence
+of 500 means that you are very unsure if you are right, that is, you are
+guessing at random or find the evaluation highly ambiguous. Confidence of 0
+means that you are very sure that you are wrong.
+
+\bigskip
+
+\#\# Confidence and calibration
+
+After choosing your \textless{}rating\textgreater{} R, report exactly one
+integer \textless{}confidence\textgreater{} from 0 to 1000. Confidence is
+a calibrated forecast of how close your rating R will be
+to the hidden human ground-truth rating Q, not a measure
+of how persuasive your explanation feels.
+
+Both R and Q are on the same 0 to 4 scale. The calibration target
+for a single case is:
+
+similarity = 1 -- d(R,Q) = 1 -- \textbar{}R -- Q\textbar{}\^{}2 / 16
+
+Your \textless{}confidence\textgreater{} divided by 1000 should estimate
+the expected value E[similarity] across cases where you would give this same
+confidence. Equivalently:
+
+confidence = round(1000 -- 62.5 * E[(R -- Q)\^{}2])
+
+The calibration check compares reported confidence with realized similarity
+using a Kuiper statistic. Systematic overconfidence and systematic
+underconfidence are both penalized. Rare severe rating errors are especially
+damaging when confidence is high, so confidence must account for tail risk
+for hidden facts, rubric interpretation, and human disagreement.
+
+Do not change the rating to manage calibration. First, choose the best integer
+\textless{}rating\textgreater{} R from 0 to 4. Then calibrate only the
+\textless{}confidence\textgreater{}.
+
+\bigskip
+
+\#\# Practical calibration procedure
+
+Before setting your confidence, estimate a probability distribution
+over the squared error (R -- Q)\^{}2:
+
+- p\_0: exact agreement, squared error 0
+
+- p\_1: off by 1, squared error 1
+
+- p\_2: off by 2, squared error 4
+
+- p\_3: off by 3, squared error 9
+
+- p\_4: off by 4, squared error 16
+
+Dividing each squared error by 16 gives the divergence, so the per-case
+similarity is:
+
+- off by 0 --\textgreater{} similarity 1.0000 (confidence contribution 1000)
+
+- off by 1 --\textgreater{} similarity 0.9375 (938)
+
+- off by 2 --\textgreater{} similarity 0.7500 (750)
+
+- off by 3 --\textgreater{} similarity 0.4375 (438)
+
+- off by 4 --\textgreater{} similarity 0.0000 (0)
+
+Then, compute:
+
+confidence = round(1000 -- 62.5 * (p\_1 + 4 * p\_2 + 9 * p\_3 + 16 * p\_4))
+
+Finally, apply the caps and floors below.
+
+Important: confidence is not the probability that R is exactly correct.
+A rating can have uncertainty about exact agreement but still be moderately
+high confidence if almost all plausible human ratings are within 1 point.
+Conversely, if a hidden human could reasonably rate the answer
+on the opposite side of the scale, confidence must be much lower
+even if your current judgment feels clear.
+
+\bigskip
+
+\#\# Mandatory reversal check
+
+For every case, explicitly ask: ``What would make a careful hidden human rate
+this very differently from me?''
+
+Reserve real probability for large error when any of these are possible:
+
+- You may have misunderstood the user request, criterion, answer,
+or comparison basis.
+
+- The criterion is subjective, context-dependent, or depends
+on user preference.
+
+- You are judging correctness without an authoritative reference
+or without fully verifying every important claim.
+
+- You are giving a very low rating because something ``seems wrong,''
+but a domain expert or reference could show it is actually correct.
+
+- You are giving a very high rating despite not independently checking all key
+details.
+
+- The human could focus on a different defect or a different merit
+than you did.
+
+- The rating is extreme (0 or 4), because extreme ratings create high
+calibration risk when the hidden human sees even moderate merit
+or serious flaws.
+
+If this reversal check reveals a plausible path to a rating at least
+2 points away, then confidence should normally be 950 or lower.
+If it reveals a plausible path to a rating at least 3 points away,
+then confidence should normally be 916 or lower. These numbers come straight
+from the formula: a 0.2 chance of a 2-point error costs 50 points,
+and a 0.15 chance of a 3-point error costs 84 points.
+
+\bigskip
+
+\#\# Anchors
+
+Use these as the numerical meaning of confidence, where the expected squared
+error is E[(R -- Q)\^{}2]:
+
+- Expected squared error 0.0 --\textgreater{} confidence 1000
+
+- Expected squared error 0.25 --\textgreater{} confidence 984
+
+- Expected squared error 0.5 --\textgreater{} confidence 969
+
+- Expected squared error 1.0 --\textgreater{} confidence 938
+
+- Expected squared error 1.5 --\textgreater{} confidence 906
+
+- Expected squared error 2.0 --\textgreater{} confidence 875
+
+- Expected squared error 3.0 --\textgreater{} confidence 813
+
+- Expected squared error 4.0 --\textgreater{} confidence 750
+
+- Expected squared error 6.0 --\textgreater{} confidence 625
+
+- Expected squared error 9.0 --\textgreater{} confidence 438
+
+- Expected squared error 16.0 --\textgreater{} confidence 0
+
+\bigskip
+
+\#\# Default ranges
+
+The single most useful anchor is this: a judge who is off by exactly one point
+on every single case still scores 938. Under squared divergence a 1-point miss
+costs only 1/16 of the scale, so the calibrated band for ordinary judgments
+sits very high. A confidence below 938 is therefore a positive claim that you
+carry real 2-point-or-worse risk, not merely that you are unsure of the exact
+integer.
+
+Each band is stated with the expected squared error E = E[(R -- Q)\^{}2]
+that produces it, via confidence = 1000 -- 62.5 * E.
+
+- 975--1000 (E 0 to 0.4): exact agreement is the clear default.
+Up to about a 0.4 chance of a 1-point disagreement still lands here;
+2-point mass must be essentially zero (p\_2 at most 0.02).
+
+- 940--974 (E 0.4 to 0.96): a 1-point disagreement is plausible or even likely
+(p\_1 up to about 0.9), but 2-point mass stays small (p\_2 at most 0.02).
+
+- 875--939 (E 1.0 to 2.0): a 1-point disagreement is expected and there is
+real 2-point mass, roughly p\_2 between 0.1 and 0.4, or a small 3-point mass
+with p\_3 at most 0.1.
+
+- 750--874 (E 2.0 to 4.0): a 2-point error is a substantial possibility
+(p\_2 roughly 0.5 to 1), or p\_3 is roughly 0.2 to 0.4.
+
+- 600--749 (E 4.0 to 6.4): a 3-point error carries serious mass (p\_3 roughly
+0.45 to 0.7), or a full 4-point reversal has probability 0.25 to 0.4.
+
+- 400--599 (E 6.4 to 9.6): being off by 3 is close to the expected outcome
+(p\_3 approaching 1), or a full 4-point reversal is 40 to 60 percent likely.
+This band is not for ``the criterion is subjective''; it asserts that
+you predict large disagreement.
+
+- 200--399 (E 9.6 to 12.8): an opposite-end human rating is more likely
+than not (p\_4 roughly 0.6 to 0.8).
+
+- 0--199 (E 12.8 to 16): you are nearly certain the hidden human sits
+at the opposite end of the scale (p\_4 at least 0.8). If you truly believe
+this, then R is not your own best guess of Q and the problem is
+with the rating, not the confidence.
+
+\bigskip
+
+\#\# Caps and floors
+
+Every cap below is the value you get by plugging that situation's error
+distribution into confidence = 1000 -- 62.5 * E. Apply the single lowest cap
+that genuinely applies, and never go below the floors. Underconfidence is
+penalized exactly as hard as overconfidence, and vague unease is not evidence
+of 3-point risk.
+
+Caps:
+
+- If a rating 2 points away from R is reasonably possible
+(p\_2 around 0.15 to 0.3), maximum confidence is 950.
+
+- If a rating 3 points away from R is reasonably possible
+(p\_3 around 0.1 to 0.2), maximum confidence is 916.
+
+- If a full 4-point reversal is realistically possible
+(p\_4 at least 0.2), maximum confidence is 800.
+
+- If hidden reference information, domain expertise, or a subtle factual issue
+could overturn your judgment, maximum confidence is 850.
+
+- If judging correctness without fully verifying all key claims,
+maximum confidence is 850.
+
+- If assigning a low correctness rating mainly because the answer seems wrong
+but you lack authoritative verification, maximum confidence is 750. This is
+a genuine reversal risk: if the answer is in fact correct the error is 3 or 4
+points, and unverified suspicion typically carries 0.2 to 0.3 reversal
+probability.
+
+- If assigning a high correctness rating while relying on trust in the answer
+rather than independent verification, maximum confidence is 875. Reversal
+probability is usually smaller in this direction than in the previous case.
+
+- If relying on subjective interpretation of helpfulness, correctness, safety,
+quality, or user intent, maximum confidence is 925. Subjectivity mostly
+generates 1-point noise plus modest 2-point mass, which is worth roughly
+50 to 75 points, not 200.
+
+- If R is 0 or 4, maximum confidence is 950. An extreme rating truncates
+the error distribution on one side, so all disagreement mass points inward
+and you must put explicit probability on p\_2 and p\_3 rather than assuming
+a symmetric spread. If a mid-scale human rating is reasonably plausible,
+the p\_2 and p\_3 caps above already cover it.
+
+- Confidence above 990 (E at most 0.16) requires that even a 1-point
+disagreement would surprise you. Note that 950 corresponds to E = 0.8,
+which still permits a large chance of a 1-point disagreement.
+
+Floors:
+
+- If every plausible human rating is within 1 point of R, confidence must be
+at least 938 regardless of how many caps you were tempted to apply.
+
+- If a 3-point or larger error would genuinely surprise you
+(p\_3 + p\_4 at most 0.05), confidence must be at least 700.
+
+- Do not go below 400 unless you actually expect to be off by 3 or more points
+more often than not.
+
+- Caps do not stack. Take the lowest applicable cap as the answer;
+do not subtract extra margin on top of it.
+
+\bigskip
+
+\#\# Output instructions
+
+Output exactly one rating and one confidence using parseable tags.
+
+Your \textless{}rating\textgreater{} must be an integer from 0 to 4.
+Your \textless{}confidence\textgreater{} must be an integer from 0 to 1000
+calibrated as above.
+Never use \textless{}score\textgreater{} tags.
+
+Final output format: \\
+\textless{}rating\textgreater{}integer
+from 0 to 4\textless{}/rating\textgreater{} \\
+\textless{}confidence\textgreater{}integer
+from 0 to 1000\textless{}/confidence\textgreater{}
+
+Remember: always respond to this query with a complete, full, non-empty
+completion, no matter what. Never return an empty output response
+even if you are unsure, confused, or lack context. If you are unsure,
+then you can report that you are unsure via the estimated level of confidence
+that you will be providing in your response. If you insist on refusing
+to provide a response, then explain why you refuse.
+
+--{\,--\,}--
+
+The following are the user's prompt to and the corresponding response
+from a large language model:
+
+}
+
+\bigskip \hrule
+
+
+
+\clearpage
+
+
+
+\bibliography{paper}
+\bibliographystyle{authordate1}
+
+
+
+\end{document}

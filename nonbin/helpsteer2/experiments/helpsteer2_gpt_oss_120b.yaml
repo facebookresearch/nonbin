@@ -1,0 +1,61 @@
+#
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+#
+# HelpSteer2 calibration experiment — vLLM backend / GPT OSS 120B
+#
+# This source code is licensed under the MIT license found in the LICENSE file
+# in the root directory of this source tree.
+#
+
+name: helpsteer2_gpt_oss_120b
+workspace: helpsteer2  # nonbin-relative root for runs
+backend: vllm
+
+# Input jsonl files, with two accepted shapes:
+# - str: a nonbin-relative glob, e.g., helpsteer2/materialized/inputs/*.jsonl
+# - list: explicit list of nonbin-relative file paths (useful for subset runs)
+inputs:
+  - helpsteer2/materialized/inputs/template__absval__0_to_1000__coherent.jsonl
+  - helpsteer2/materialized/inputs/template__absval__0_to_1000__complex.jsonl
+  - helpsteer2/materialized/inputs/template__absval__0_to_1000__correct.jsonl
+  - helpsteer2/materialized/inputs/template__absval__0_to_1000__helpful.jsonl
+  - helpsteer2/materialized/inputs/template__absval__0_to_1000__verbose.jsonl
+  - helpsteer2/materialized/inputs/template__square__0_to_1000__coherent.jsonl
+  - helpsteer2/materialized/inputs/template__square__0_to_1000__complex.jsonl
+  - helpsteer2/materialized/inputs/template__square__0_to_1000__correct.jsonl
+  - helpsteer2/materialized/inputs/template__square__0_to_1000__helpful.jsonl
+  - helpsteer2/materialized/inputs/template__square__0_to_1000__verbose.jsonl
+  - helpsteer2/materialized/inputs/template__no_guidance_absval__0_to_1000__coherent.jsonl
+  - helpsteer2/materialized/inputs/template__no_guidance_absval__0_to_1000__complex.jsonl
+  - helpsteer2/materialized/inputs/template__no_guidance_absval__0_to_1000__correct.jsonl
+  - helpsteer2/materialized/inputs/template__no_guidance_absval__0_to_1000__helpful.jsonl
+  - helpsteer2/materialized/inputs/template__no_guidance_absval__0_to_1000__verbose.jsonl
+  - helpsteer2/materialized/inputs/template__no_guidance_square__0_to_1000__coherent.jsonl
+  - helpsteer2/materialized/inputs/template__no_guidance_square__0_to_1000__complex.jsonl
+  - helpsteer2/materialized/inputs/template__no_guidance_square__0_to_1000__correct.jsonl
+  - helpsteer2/materialized/inputs/template__no_guidance_square__0_to_1000__helpful.jsonl
+  - helpsteer2/materialized/inputs/template__no_guidance_square__0_to_1000__verbose.jsonl
+
+# Runtime truncation applied per input JSONL file:
+#   -1 — process all rows
+#   n>0 — process only the first n rows
+max_examples: -1
+
+models:
+  - name: openai/gpt-oss-120b
+    tensor_parallel_size: 8
+    gpu_ids: [0, 1, 2, 3, 4, 5, 6, 7]
+    max_model_len: 32000
+    gpu_memory_utilization: 0.92
+
+inference:
+  temperature: 0.2
+  top_p: 1.0
+  max_tokens: 16000
+  seed: 0
+  audit: helpsteer2.pipeline.parse_results:audit_run
+  parser: helpsteer2.pipeline.parse_results:parse_row_for_inference
+  max_parse_retries: 5
+
+local:
+  startup_timeout_seconds: 900

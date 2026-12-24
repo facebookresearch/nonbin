@@ -1,0 +1,275 @@
+{
+  "metadata": {
+    "timestamp": "2026-12-06T02:03:12.229363+00:00",
+    "models": [
+      "claude-5-5-haiku"
+    ],
+    "off_by_one_tolerance": 1.0
+  },
+  "results": [
+    {
+      "model": "claude-5-5-haiku",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "coherent",
+      "n_rows": 1038,
+      "rmse": 0.9337392456169951,
+      "exact_match_accuracy": 0.43159922928709055,
+      "off_by_one_accuracy": 0.9132947976878613
+    },
+    {
+      "model": "claude-5-5-haiku",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "complex",
+      "n_rows": 1038,
+      "rmse": 0.8562363313396443,
+      "exact_match_accuracy": 0.464354527938343,
+      "off_by_one_accuracy": 0.9373795761078998
+    },
+    {
+      "model": "claude-5-5-haiku",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "correct",
+      "n_rows": 1038,
+      "rmse": 1.4804441347864183,
+      "exact_match_accuracy": 0.2254335260115607,
+      "off_by_one_accuracy": 0.6666666666666666
+    },
+    {
+      "model": "claude-5-5-haiku",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "helpful",
+      "n_rows": 1038,
+      "rmse": 1.2991771517681108,
+      "exact_match_accuracy": 0.2630057803468208,
+      "off_by_one_accuracy": 0.7581888246628131
+    },
+    {
+      "model": "claude-5-5-haiku",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "verbose",
+      "n_rows": 1038,
+      "rmse": 0.8974380147765575,
+      "exact_match_accuracy": 0.40366088631984587,
+      "off_by_one_accuracy": 0.9335260115606936
+    },
+    {
+      "model": "claude-5-5-haiku",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "coherent",
+      "n_rows": 1038,
+      "rmse": 0.9321903268083135,
+      "exact_match_accuracy": 0.43352601156069365,
+      "off_by_one_accuracy": 0.905587668593449
+    },
+    {
+      "model": "claude-5-5-haiku",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "complex",
+      "n_rows": 1038,
+      "rmse": 0.8437689553997226,
+      "exact_match_accuracy": 0.4836223506743738,
+      "off_by_one_accuracy": 0.9364161849710982
+    },
+    {
+      "model": "claude-5-5-haiku",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "correct",
+      "n_rows": 1038,
+      "rmse": 1.4853167013386503,
+      "exact_match_accuracy": 0.22157996146435452,
+      "off_by_one_accuracy": 0.6637764932562621
+    },
+    {
+      "model": "claude-5-5-haiku",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "helpful",
+      "n_rows": 1038,
+      "rmse": 1.2991771517681108,
+      "exact_match_accuracy": 0.27071290944123316,
+      "off_by_one_accuracy": 0.7514450867052023
+    },
+    {
+      "model": "claude-5-5-haiku",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "verbose",
+      "n_rows": 1038,
+      "rmse": 0.9681836479242457,
+      "exact_match_accuracy": 0.371868978805395,
+      "off_by_one_accuracy": 0.9065510597302505
+    },
+    {
+      "model": "claude-5-5-haiku",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "coherent",
+      "n_rows": 1038,
+      "rmse": 0.9414456149228261,
+      "exact_match_accuracy": 0.42485549132947975,
+      "off_by_one_accuracy": 0.9075144508670521
+    },
+    {
+      "model": "claude-5-5-haiku",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "complex",
+      "n_rows": 1038,
+      "rmse": 0.8328514984660289,
+      "exact_match_accuracy": 0.49229287090558765,
+      "off_by_one_accuracy": 0.941233140655106
+    },
+    {
+      "model": "claude-5-5-haiku",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "correct",
+      "n_rows": 1038,
+      "rmse": 1.4969461527390975,
+      "exact_match_accuracy": 0.24373795761078998,
+      "off_by_one_accuracy": 0.6560693641618497
+    },
+    {
+      "model": "claude-5-5-haiku",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "helpful",
+      "n_rows": 1038,
+      "rmse": 1.29546414860014,
+      "exact_match_accuracy": 0.2697495183044316,
+      "off_by_one_accuracy": 0.7504816955684007
+    },
+    {
+      "model": "claude-5-5-haiku",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "verbose",
+      "n_rows": 1038,
+      "rmse": 0.9606917867119905,
+      "exact_match_accuracy": 0.3737957610789981,
+      "off_by_one_accuracy": 0.9075144508670521
+    },
+    {
+      "model": "claude-5-5-haiku",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "coherent",
+      "n_rows": 1038,
+      "rmse": 0.9296030602956202,
+      "exact_match_accuracy": 0.42870905587668595,
+      "off_by_one_accuracy": 0.9152215799614644
+    },
+    {
+      "model": "claude-5-5-haiku",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "complex",
+      "n_rows": 1038,
+      "rmse": 0.8466185716013717,
+      "exact_match_accuracy": 0.48747591522157996,
+      "off_by_one_accuracy": 0.9335260115606936
+    },
+    {
+      "model": "claude-5-5-haiku",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "correct",
+      "n_rows": 1038,
+      "rmse": 1.4998394262158863,
+      "exact_match_accuracy": 0.22447013487475914,
+      "off_by_one_accuracy": 0.6599229287090559
+    },
+    {
+      "model": "claude-5-5-haiku",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "helpful",
+      "n_rows": 1038,
+      "rmse": 1.3164880003653558,
+      "exact_match_accuracy": 0.25337186897880537,
+      "off_by_one_accuracy": 0.7495183044315993
+    },
+    {
+      "model": "claude-5-5-haiku",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "verbose",
+      "n_rows": 1038,
+      "rmse": 0.8974380147765575,
+      "exact_match_accuracy": 0.4055876685934489,
+      "off_by_one_accuracy": 0.9344894026974951
+    },
+    {
+      "model": "claude-5-5-haiku",
+      "template": "template",
+      "divergence": "absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "overall",
+      "n_rows": 5190,
+      "rmse": 1.121604273545466,
+      "exact_match_accuracy": 0.3576107899807322,
+      "off_by_one_accuracy": 0.8418111753371869
+    },
+    {
+      "model": "claude-5-5-haiku",
+      "template": "template",
+      "divergence": "no_guidance_absval",
+      "confidence_scale": "0_to_1000",
+      "criterion": "overall",
+      "n_rows": 5190,
+      "rmse": 1.1324602780275395,
+      "exact_match_accuracy": 0.35626204238921,
+      "off_by_one_accuracy": 0.8327552986512524
+    },
+    {
+      "model": "claude-5-5-haiku",
+      "template": "template",
+      "divergence": "no_guidance_square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "overall",
+      "n_rows": 5190,
+      "rmse": 1.1333106650798865,
+      "exact_match_accuracy": 0.3608863198458574,
+      "off_by_one_accuracy": 0.8325626204238921
+    },
+    {
+      "model": "claude-5-5-haiku",
+      "template": "template",
+      "divergence": "square",
+      "confidence_scale": "0_to_1000",
+      "criterion": "overall",
+      "n_rows": 5190,
+      "rmse": 1.1286256071341807,
+      "exact_match_accuracy": 0.3599229287090559,
+      "off_by_one_accuracy": 0.8385356454720616
+    }
+  ]
+}
