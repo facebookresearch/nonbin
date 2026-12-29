@@ -7,11 +7,12 @@
 # in the root directory of this source tree.
 #
 
+set -e
 LINELEN=79
-black --line-length=$LINELEN nonbin/common
-black --line-length=$LINELEN nonbin/helpsteer2
-isort nonbin/common
-isort nonbin/helpsteer2
+black --check --line-length=$LINELEN nonbin/common
+black --check --line-length=$LINELEN nonbin/helpsteer2
+isort --check-only nonbin/common
+isort --check-only nonbin/helpsteer2
 flake8 tex
 flake8 tex/flattened
 flake8 nonbin/common

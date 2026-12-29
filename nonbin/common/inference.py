@@ -144,8 +144,7 @@ async def _call_completion(
         ``max_tokens``), and ``seed`` (the seed for the pseudorandom number
         generator)
     api_key : str, optional
-        secret key used for accessing the model via an API (if None, then use
-        the provider's default)
+        secret key used for accessing the model via an API
     base_url : str, optional
         URL for accessing the model
     responses : bool, optional
@@ -220,8 +219,7 @@ async def _attempt_one_inference(
         ``max_tokens``), and ``seed`` (the seed for the pseudorandom number
         generator)
     api_key : str, optional
-        secret key used for accessing the model via an API (if None, then use
-        the provider's default)
+        secret key used for accessing the model via an API
     base_url : str, optional
         URL for accessing the model
     responses : bool, optional
@@ -318,8 +316,7 @@ async def _process_row(
         ``max_tokens``), and ``seed`` (the seed for the pseudorandom number
         generator)
     api_key : str, optional
-        secret key used for accessing the model via an API (if None, then use
-        the provider's default)
+        secret key used for accessing the model via an API
     base_url : str, optional
         URL for accessing the model
     responses : bool, optional
@@ -598,7 +595,7 @@ def main() -> None:
     parser.add_argument(
         "--api-key",
         default=os.environ.get("LLAMA_API_KEY", ""),
-        help="API key (defaults to $LLAMA_API_KEY).",
+        help="API key (defaults to $LLAMA_API_KEY or the provider's default).",
     )
     parser.add_argument(
         "--temperature",

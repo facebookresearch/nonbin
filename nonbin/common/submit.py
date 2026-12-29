@@ -59,8 +59,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-import yaml
-
 _THIS_DIR = Path(__file__).resolve().parent
 _ANCHOR = _THIS_DIR.parent
 if str(_ANCHOR) not in sys.path:
@@ -76,6 +74,7 @@ from common.launchers import (  # noqa: E402
 from common.local_vllm import run_local_vllm  # noqa: E402
 from common.parsers import load_parser  # noqa: E402
 from common.paths import run_dir as run_dir_for  # noqa: E402
+from common.yamls import load_yaml  # noqa: E402
 
 logger = logging.getLogger(__name__)
 
@@ -193,9 +192,7 @@ def main() -> int:
         parser.error("--overwrite and --resume are mutually exclusive.")
 
     # Load the config yaml.
-    if not args.config.exists():
-        raise FileNotFoundError(f"There is no config at {args.config}.")
-    cfg = yaml.safe_load(args.config.read_text(encoding="utf-8"))
+    cfg = load_yaml(args.config)
 
     # Resolve inputs up-front so that we fail fast with a clear error.
     input_files = resolve_inputs(cfg)

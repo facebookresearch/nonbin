@@ -30,7 +30,7 @@ git config core.hooksPath .githooks
 The machine used to host vLLM must have sufficiently many CPUs and GPUs,
 with access granted to the shell being used. For example, a Slurm cluster
 would require an interactive shell be invoked via a command that sets
---cpus-per-task=16 and --gpus=8 using a command such as:
+--cpus-per-task=16 and --gpus=4 using a command such as:
 
 ```
 srun -C gpu --gpus=4 --cpus-per-task=16 \

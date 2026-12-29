@@ -272,7 +272,7 @@ def _child_environment(model: dict, local_cfg: dict) -> dict[str, str]:
         keys are from a copy of os.environ, as well as "CUDA_VISIBLE_DEVICES"
         and "VLLM_WORKER_MULTIPROC_METHOD", and (if local_cfg includes an entry
         "hf_cache_dir") "HF_HOME", "HF_HUB_CACHE", and "TRANSFORMERS_CACHE"
-        (with the latter three sharing the same value), and (when appropriate)
+        (with the latter three sharing the same root), and (when appropriate)
         "HUGGING_FACE_HUB_TOKEN"
     """
     env = os.environ.copy()
@@ -283,8 +283,8 @@ def _child_environment(model: dict, local_cfg: dict) -> dict[str, str]:
     if cache_dir:
         expanded = os.path.expanduser(os.path.expandvars(str(cache_dir)))
         env["HF_HOME"] = expanded
-        env["HF_HUB_CACHE"] = expanded
-        env["TRANSFORMERS_CACHE"] = expanded
+        env["HF_HUB_CACHE"] = os.path.join(expanded, "hub")
+        env["TRANSFORMERS_CACHE"] = os.path.join(expanded, "hub")
 
     token_env = str(local_cfg.get("hf_token_env", "HF_TOKEN"))
     # Avoid overwriting an existing entry for the HuggingFace token.

@@ -15,6 +15,9 @@ nonbin.egg-info
 __pycache__/
 .pytest_cache/
 
+# Ignore version.py.
+version.py
+
 # Ignore output and pickle files in uci_ml_repo.
 nonbin/uci_ml_repo/*.out
 nonbin/uci_ml_repo/*.pkl

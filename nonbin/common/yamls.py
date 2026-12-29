@@ -30,4 +30,7 @@ def load_yaml(path: Path) -> dict:
     """
     if not path.exists():
         raise FileNotFoundError(f"There is no YAML file at {path}.")
-    return yaml.safe_load(path.read_text(encoding="utf-8"))
+    loaded = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if not isinstance(loaded, dict):
+        raise ValueError(f"{path} should specify a dictionary when loaded.")
+    return loaded

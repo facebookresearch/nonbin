@@ -3,7 +3,7 @@
 """
 Copyright (c) Meta Platforms, Inc. and affiliates.
 
-Materializes an input-jsonl tree from a data set's YAML.
+Materializes a tree with JSONL files of input data from a data set's YAML.
 
 For each (prompt template × divergence × confidence × criterion × data example)
 tuple, this script renders the prompt for the LLM judges and writes out one row
@@ -45,6 +45,7 @@ if str(_THIS_DIR) not in sys.path:
 if str(_ANCHOR_CANDIDATE) not in sys.path:
     sys.path.insert(0, str(_ANCHOR_CANDIDATE))
 
+import common.env  # noqa: E402,F401 — load .env into os.environ upon import
 from common import jsonl as _jsonl  # noqa: E402
 from common.yamls import load_yaml  # noqa:E402
 from data import load_helpsteer2  # noqa: E402
