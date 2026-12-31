@@ -181,8 +181,8 @@ class DiscreteMethods(ModelMethods):
     -------
     calculate_accuracy
         calculates accuracy
-    predict
-        makes predictions for a fitted model
+    predict_no_constant
+        makes predictions for a fitted model without adding an intercept
     responses
         constructs responses based on predictions
     scores
@@ -206,9 +206,9 @@ class DiscreteMethods(ModelMethods):
         """
         return np.asarray(y_test == preds_test_transformed).mean()
 
-    def predict(self, results, X_train, X_test):
+    def predict_no_constant(self, results, X_train, X_test):
         """
-        Makes predictions for a fitted model.
+        Makes predictions for a fitted model without adding an intercept.
 
         Parameters
         ----------
@@ -299,6 +299,8 @@ class OrderedModelMethods(DiscreteMethods):
     -------
     fit
         fits an OrderedModel
+    predict
+        makes predictions for a fitted model
     """
     ModelClass = OrderedModel
 
@@ -321,21 +323,46 @@ class OrderedModelMethods(DiscreteMethods):
         model = self.ModelClass(y_train, X_train, distr='logit')
         return model.fit(method='bfgs', disp=False)
 
+    def predict(self, results, X_train, X_test):
+        """
+        Makes predictions for a fitted model.
+
+        Parameters
+        ----------
+        results : Results
+            fitted model
+        X_train : array_like or DataFrame
+            covariates from the training set
+        X_test : array_like or DataFrame
+            covariates from the test set
+
+        Returns
+        -------
+        Predictions
+            predictions for the fitted model from results
+        """
+        return self.predict_no_constant(results, X_train, X_test)
+
 
 class MNLogitMethods(DiscreteMethods):
     """
     Implements methods for multinomial logistic regression.
 
+    _N.B._: This class adds a covariate which is constant in order to include
+    a term for an intercept.
+
     Methods
     -------
     fit
-        fits an MNLogit
+        fits an MNLogit while adding a covariate that is constant
+    predict
+        makes predictions for a fitted model with adding a constant (intercept)
     """
     ModelClass = MNLogit
 
     def fit(self, X_train, y_train):
         """
-        Fits an MNLogit.
+        Fits an MNLogit while adding a covariate that is constant.
 
         Parameters
         ----------
@@ -349,8 +376,31 @@ class MNLogitMethods(DiscreteMethods):
         Results
             fitted model
         """
-        model = self.ModelClass(y_train, X_train)
-        return model.fit(disp=False)
+        X_trainc = add_constant(X_train.copy())
+        model = self.ModelClass(y_train, X_trainc)
+        return model.fit(method='bfgs', maxiter=10000, gtol=1e-8, disp=False)
+
+    def predict(self, results, X_train, X_test):
+        """
+        Makes predictions for a fitted model with adding a constant/intercept.
+
+        Parameters
+        ----------
+        results : Results
+            fitted model
+        X_train : array_like or DataFrame
+            covariates from the training set
+        X_test : array_like or DataFrame
+            covariates from the test set
+
+        Returns
+        -------
+        Predictions
+            predictions for the fitted model from results
+        """
+        X_trainc = add_constant(X_train.copy())
+        X_testc = add_constant(X_test.copy())
+        return self.predict_no_constant(results, X_trainc, X_testc)
 
 
 class OLSMethods(ModelMethods):
