@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "timestamp": "2026-12-06T00:18:39.870415+00:00",
+    "timestamp": "2027-01-01T22:39:35.068858+00:00",
     "models": [
       "openai/gpt-oss-120b"
     ],
@@ -14,9 +14,9 @@
       "confidence_scale": "0_to_1000",
       "criterion": "coherent",
       "n_rows": 1038,
-      "rmse": 0.8229604906503614,
-      "exact_match_accuracy": 0.6377649325626205,
-      "off_by_one_accuracy": 0.9248554913294798
+      "rmse": 0.8212026520665158,
+      "exact_match_accuracy": 0.6454720616570327,
+      "off_by_one_accuracy": 0.9219653179190751
     },
     {
       "model": "openai/gpt-oss-120b",
@@ -234,9 +234,9 @@
       "confidence_scale": "0_to_1000",
       "criterion": "overall",
       "n_rows": 5190,
-      "rmse": 1.0605920475514983,
-      "exact_match_accuracy": 0.4766859344894027,
-      "off_by_one_accuracy": 0.8647398843930636
+      "rmse": 1.0603195068692262,
+      "exact_match_accuracy": 0.47822736030828517,
+      "off_by_one_accuracy": 0.8641618497109826
     },
     {
       "model": "openai/gpt-oss-120b",

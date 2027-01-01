@@ -308,8 +308,11 @@ def _audit_against_manifest(
                 )
                 continue
 
+            # A run resumed via ``submit.py --resume`` appends retried rows to
+            # the raw file, leaving the earlier failed rows for the same ID in
+            # place, so an ID is unparseable only if none of its rows parsed.
             present_ids: set[str] = set()
-            unparseable = 0
+            parsed_ids: set[str] = set()
             # Iterate the file line-by-line rather than using splitlines()
             # so that embedded Unicode line separators (e.g. U+2028) inside
             # JSON string values do not falsely split a single JSON record
@@ -324,10 +327,11 @@ def _audit_against_manifest(
                     if rid is not None and rid in expected_ids:
                         present_ids.add(rid)
                         if (
-                            row.get("rating") is None
-                            or row.get("confidence") is None
+                            row.get("rating") is not None
+                            and row.get("confidence") is not None
                         ):
-                            unparseable += 1
+                            parsed_ids.add(rid)
+            unparseable = len(present_ids - parsed_ids)
             missing_ids = expected_ids - present_ids
             lines.append(
                 f"[{model} / {stem}] {len(expected_ids)} expected, "

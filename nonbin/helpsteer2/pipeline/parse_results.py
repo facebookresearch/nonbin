@@ -465,8 +465,10 @@ def _audit(
     -------
     bool
         True if every pair (model, combo_stem) has a complete raw JSONL file
-        with fully processed rows, meaning that every output row is not null
-        and parsed without any error; False otherwise
+        with fully processed rows, meaning that every ID has at least one
+        output row that is not null and parsed without any error (failed rows
+        superseded by a successful retry from ``--resume`` are fine); False
+        otherwise
     list of str
         lines in a human-readable report on the audit
     """
@@ -507,11 +509,15 @@ def _audit(
                 )
                 continue
 
+            # A run resumed via ``submit.py --resume`` appends retried rows to
+            # the raw file, leaving the earlier failed rows for the same ID in
+            # place. Mirroring ``common/resume.py``, an ID counts as done if
+            # any of its rows succeeded; the failure tallies below count only
+            # the IDs lacking any successful row, classified by the last
+            # failed row for each such ID.
             present_ids: set[str] = set()
-            null_output = 0
-            truncated = 0
-            parse_failed = 0
-            failures_by_combo: Counter = Counter()
+            succeeded_ids: set[str] = set()
+            last_failure: dict[str, tuple[str, tuple]] = {}
             with raw_path.open("r", encoding="utf-8") as pf:
                 raw_lines = list(pf)
             for line in raw_lines:
@@ -529,14 +535,26 @@ def _audit(
                     row.get("criterion"),
                 )
                 if row.get("output") is None:
-                    null_output += 1
-                    failures_by_combo[combo] += 1
+                    last_failure[rid] = ("null_output", combo)
                 elif row.get("max_tokens_reached"):
-                    truncated += 1
-                    failures_by_combo[combo] += 1
+                    last_failure[rid] = ("truncated", combo)
                 elif row.get("parse_error") is not None:
-                    parse_failed += 1
-                    failures_by_combo[combo] += 1
+                    last_failure[rid] = ("parse_failed", combo)
+                else:
+                    succeeded_ids.add(rid)
+
+            failure_kinds: Counter = Counter()
+            failures_by_combo: Counter = Counter()
+            superseded = 0
+            for rid, (kind, combo) in last_failure.items():
+                if rid in succeeded_ids:
+                    superseded += 1
+                    continue
+                failure_kinds[kind] += 1
+                failures_by_combo[combo] += 1
+            null_output = failure_kinds["null_output"]
+            truncated = failure_kinds["truncated"]
+            parse_failed = failure_kinds["parse_failed"]
 
             # Restrict present_ids to the expected set — the raw file may
             # legitimately contain more rows from an earlier run; count only
@@ -559,6 +577,11 @@ def _audit(
                 f"{parse_failed} failed to parse, "
                 f"{len(missing_ids)} missing"
             )
+            if superseded:
+                lines.append(
+                    f"  NOTE: {superseded} IDs failed earlier but succeeded "
+                    "on a later (resumed) attempt."
+                )
             if truncated:
                 lines.append(
                     f"  HINT: {truncated} rows hit max_tokens. Bump up "
