@@ -70,15 +70,16 @@ levels of confidence. Everything downstream of that — inference and calibratio
    via the `parser:` and `audit:` strings in the experiment yaml.
 5. Add `<dataset>/pipeline/calibration.py` — calculates Kuiper and
    Kolmogorov-Smirnov statistics for each group of rows, grouped over five axes
-   — model x template x divergence x confidence_scale x criterion, and writes
-   out PDF files containing graphs of cumulative differences; each scale
-   for the confidences yields a file, `results_<scale>.json`. The model refers
-   to the LLM, the template refers to the markdown prompt from step 1 here,
-   divergences refer to measures of calibration in the non-binary setting
-   (such as the absolute value or the square), confidence_scale refers to
-   which range of values the confidences can take prior to getting normalized
-   to range from 0 to 1, and criterion refers to what the LLM evaluates when
-   calculating its rating (with the criterion specified in detail by a rubric).
+   — model x template x divergence x confidence_scale x criterion, plus pooling
+   over all five axes, and writes out PDF files containing graphs of cumulative
+   differences; each scale (<scale>) for the confidences yields a file,
+   `results_<scale>.json`. The model refers to the LLM, while the template
+   refers to the markdown prompt from step 1 and divergences refer to measures
+   of calibration in the non-binary setting (such as the absolute value or the
+   square); confidence_scale refers to which range of values the confidences
+   can take prior to getting normalized to range from 0 to 1, and criterion
+   refers to what the LLM evaluates when calculating its rating (with a rubric
+   detailing the criterion).
 6. Add `<dataset>/<name>.yaml` (specifying the possible values for each axis
    + `max_examples`) and `<dataset>/experiments/<name>.yaml` (specifying
    workspace + backend + models + `inputs:`).

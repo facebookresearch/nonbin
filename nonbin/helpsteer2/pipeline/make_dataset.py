@@ -5,7 +5,7 @@ Copyright (c) Meta Platforms, Inc. and affiliates.
 
 Materializes a tree with JSONL files of input data from a data set's YAML.
 
-For each (prompt template × divergence × confidence × criterion × data example)
+For each (prompt template x divergence x confidence x criterion x data example)
 tuple, this script renders the prompt for the LLM judges and writes out one row
 in the directory ``{output_dir}/inputs/`` to a file named,
 ``{template}__{divergence}__{confidence}__{criterion}.jsonl``.
@@ -118,7 +118,7 @@ def _row_id(
     example_idx: int,
 ) -> str:
     """
-    Hash (template x divergence × confidence × criterion × data example ID).
+    Hash (template x divergence x confidence x criterion x data example ID).
 
     Parameters
     ----------

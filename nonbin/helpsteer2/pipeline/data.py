@@ -53,7 +53,7 @@ def load_helpsteer2(
     """
     if split not in VALID_SPLITS:
         raise ValueError(
-            f"Invalid split '{split!r}'; choose one of {sorted(VALID_SPLITS)}."
+            f"Invalid split {split!r}; choose one of {sorted(VALID_SPLITS)}."
         )
     logger.info("Loading HelpSteer2 %s split from HuggingFace...", split)
     ds = hf_load_dataset(DATASET_NAME, split=split)

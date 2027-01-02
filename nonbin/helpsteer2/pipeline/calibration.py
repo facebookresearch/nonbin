@@ -682,7 +682,7 @@ def run_calibration(
     weightings: list[str],
 ) -> list[CalibrationResult]:
     """
-    Run `analyze_calibration` for every combo. of the axes and weightings.
+    Run `analyze_calibration` for every combo of the axes and weightings.
 
     Parameters
     ----------
@@ -810,7 +810,7 @@ def save_results(
     -------
     None
 
-    _N.B.: The entries of the lists of results, models, and weightings should
+    _N.B._: The entries of the lists of results, models, and weightings should
     be consistent and should all correspond to the specified
     ``confidence_scale``.
     """
